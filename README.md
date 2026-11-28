@@ -66,6 +66,10 @@
 * **Auto-collapse code blocks.**
 * **Auto-hide AI thoughts** from context.
 * **Theme editor** (presets + custom palette builder + layout/font controls).
+- **Auto-split PDFs over 50 MB** — automatically splits oversized PDF files into ≤50 MB parts so they upload without hitting AI Studio's limit.
+- **Instant response rendering fix** — responses show up immediately as soon as they're ready, with no UI hangs or delayed rendering.
+- **Background keep-alive** — generations keep running smoothly even when you switch tabs or minimize the browser (no more Chrome tab freezing).
+- **Background notifications** — get a desktop notification as soon as the response finishes generating while you're in another tab or window.
 * Plus a ton of smaller fixes and tweaks I built for myself (and probably forgot to list here).
 
 **Are there bugs?** 100% yes, there are probably a few minor visual glitches I missed, but compared to the native AI Studio bugs they're nothing.
