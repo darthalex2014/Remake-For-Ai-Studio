@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Remake for AI Studio
 // @namespace    https://github.com/darthalex2014/Remake-For-Ai-Studio
-// @version      1.0.1
+// @version      1.0.2
 // @description  60-FPS virtualized native chat engine for Google AI Studio with Speech Studio & AI Script Director (TTS), Auto-Voice, Context Manager (filters, code compression & bulk delete), Markdown export/import, Optical PDF, and custom themes
 // @author       WyccStreams aka Alex(GoD) aka darthalex2014
 // @copyright    2026, WyccStreams aka Alex(GoD) aka darthalex2014
@@ -5891,69 +5891,8 @@
   }
 
   let lastNativeStyleSyncSig = '';
-  let mbLinkSanitizing = false;
-
-  function neutralizeToxicCss(css) {
-    if (typeof css !== 'string' || (!css.includes(':has(') && !css.includes('container-type'))) return css;
-    let out = '';
-    let i = 0;
-    while (i < css.length) {
-      const idx = css.indexOf(':has(', i);
-      if (idx === -1) { out += css.slice(i); break; }
-      let depth = 1;
-      let p = idx + 5;
-      while (p < css.length && depth > 0) {
-        const ch = css[p++];
-        if (ch === '(') depth++;
-        else if (ch === ')') depth--;
-      }
-      if (css.slice(Math.max(0, idx - 5), idx) === ':not(') {
-        out += css.slice(i, p);
-      } else {
-        out += css.slice(i, idx) + ':where(.__ais_nh)';
-      }
-      i = p;
-    }
-    return out.replace(/container-type\s*:\s*[^;!}]+/g, 'container-type:normal');
-  }
-
-  function sanitizeGoogleStylesheets() {
-    const head = document.head;
-    if (!head) return;
-    const styles = head.querySelectorAll('style');
-    for (let i = 0; i < styles.length; i++) {
-      const el = styles[i];
-      if (el.__aisSanitized || el.id === 'ais-fast-layout-css' || el.id === 'ais-custom-theme-style' || el.id === 'ais-clean-mb-css') continue;
-      const txt = el.textContent || '';
-      if (txt.includes(':has(') || txt.includes('container-type')) {
-        el.textContent = neutralizeToxicCss(txt);
-      }
-      el.__aisSanitized = true;
-    }
-    if (!mbLinkSanitizing && !document.getElementById('ais-clean-mb-css')) {
-      const linkEl = [...head.querySelectorAll('link[rel="stylesheet"]')].find((l) => l.href && l.href.includes('/m=_b') && !l.__aisSanitized);
-      if (linkEl) {
-        mbLinkSanitizing = true;
-        linkEl.__aisSanitized = true;
-        fetch(linkEl.href, { cache: 'force-cache' })
-          .then((r) => (r.ok ? r.text() : ''))
-          .then((cssText) => {
-            if (!cssText || document.getElementById('ais-clean-mb-css')) return;
-            const cleanSt = document.createElement('style');
-            cleanSt.id = 'ais-clean-mb-css';
-            cleanSt.__aisSanitized = true;
-            cleanSt.textContent = neutralizeToxicCss(cssText);
-            head.insertBefore(cleanSt, linkEl);
-            linkEl.disabled = true;
-          })
-          .catch(() => {})
-          .finally(() => { mbLinkSanitizing = false; });
-      }
-    }
-  }
 
   function syncNativeStyles() {
-    sanitizeGoogleStylesheets();
     syncMakerSuiteComponentIds();
     const head = document.head;
     if (!head) return;
@@ -6011,11 +5950,7 @@
         fb.id = 'ais-fast-fallback-native-css';
         head.appendChild(fb);
       }
-      const cleanFbCss = neutralizeToxicCss(fallbackCss);
-      if (fb.textContent !== cleanFbCss) {
-        fb.textContent = cleanFbCss;
-        fb.__aisSanitized = true;
-      }
+      if (fb.textContent !== fallbackCss) fb.textContent = fallbackCss;
     }
     if (tmThemeStyleEl && head.lastElementChild !== tmThemeStyleEl) {
       head.appendChild(tmThemeStyleEl);
@@ -6702,11 +6637,19 @@
       let val;
       try { val = v(); } catch (_) { continue; }
 
-      if (!entSig && val instanceof Map && (val.has('text-input-chunk-id') || [...val.values()].some((c) => c && typeof c === 'object' && 'role' in c && ('text' in c || 'Cb' in c || 'yb' in c)))) {
+      const isEntMap = val instanceof Map && (
+        (k === 'entities' && isSignalFn(v))
+        || val.has('text-input-chunk-id')
+        || [...val.values()].some((c) => c && typeof c === 'object' && 'role' in c && ('text' in c || 'Cb' in c || 'yb' in c))
+      );
+      if (isEntMap && (!entSig || (!isSignalFn(entSig) && isSignalFn(v)))) {
         entSig = v;
-        detectChunkTypeKeyFromMap(val);
-      } else if (!fcSig && Array.isArray(val) && val.length > 0 && val[0] && typeof val[0] === 'object' && typeof val[0].baseModel === 'function') {
-        fcSig = v;
+        if (val.size > 0) detectChunkTypeKeyFromMap(val);
+      } else if (Array.isArray(val) && (
+        ((k === 'oc' || k === 'fc') && (isSignalFn(v) || val.length > 0))
+        || (val.length > 0 && val[0] && typeof val[0] === 'object' && typeof val[0].baseModel === 'function')
+      )) {
+        if (!fcSig || (!isSignalFn(fcSig) && isSignalFn(v))) fcSig = v;
       } else if (!errSig && k === 'error' && isSignalFn(v)) {
         errSig = v;
       } else if (!runSig && typeof val === 'boolean' && (k === 'Oa' || k === 'Pa' || (isSignalFn(v) && k !== 'ym' && k !== 'yz' && k !== 'VY'))) {
@@ -6714,16 +6657,21 @@
       }
     }
 
-    // If wrapper object (like WE) wraps service (VE), extract entities from inner service too
-    if (!entSig) {
+    // If wrapper object (like WD) has read-only computed signals wrapping inner service (cE), recurse into inner service first
+    if (!entSig || !isSignalFn(entSig) || (fcSig && !isSignalFn(fcSig))) {
       for (const k of Object.keys(st)) {
         let inner;
         try { inner = st[k]; } catch (_) { continue; }
         if (inner && typeof inner === 'object' && inner !== st) {
-          if (inspectChatState(inner, visited, depth + 1)) return true;
+          if (inspectChatState(inner, visited, depth + 1) && isSignalFn(services.entitiesSig)) return true;
         }
       }
-      return false;
+      if (!entSig) return false;
+    }
+
+    // Do not overwrite an already-hooked writable entitiesSig with a read-only wrapper signal
+    if (services.chatState && isSignalFn(services.entitiesSig) && !isSignalFn(entSig)) {
+      return true;
     }
 
     services.chatState = st;
@@ -6904,13 +6852,14 @@
       const origSet = visSig.set.bind(visSig);
       const origUpd = visSig.update.bind(visSig);
 
-      // Keep trailing turn while generating (plus any entity still awaiting initial CountTokens Ac) in native DOM so CountTokens & streaming stay alive with ~0 idle hidden nodes
+      // Keep trailing turn while generating (plus any entity still awaiting initial CountTokens Ec/Ac) in native DOM so CountTokens & streaming stay alive with ~0 idle hidden nodes
       const trimVisSet = (setVal) => {
-        if (!(setVal instanceof Set) || setVal.size === 0) return new Set();
+        if (!(setVal instanceof Set) || setVal.size === 0) return setVal instanceof Set ? setVal : new Set();
+        if (!document.body?.classList.contains('ais-fast-active') || !sessionEl?.isConnected) return setVal;
         const info = getActiveConvInfo();
         const ids = info?.idsSig?.();
         const entities = info?.entities;
-        if (!Array.isArray(ids) || !ids.length) return new Set();
+        if (!Array.isArray(ids) || !ids.length) return setVal;
         const isRunNow = !!(info?.isRunning);
         const out = new Set();
         const tailStart = isRunNow ? Math.max(0, ids.length - 1) : ids.length;
@@ -6923,7 +6872,7 @@
         return out;
       };
 
-      const shouldTrimNativeVis = () => fastEnabled && (document.body?.classList.contains('ais-fast-active') || isChatRoute());
+      const shouldTrimNativeVis = () => Boolean(fastEnabled && document.body?.classList.contains('ais-fast-active') && sessionEl?.isConnected);
 
       visSig.update = function (fn) {
         if (shouldTrimNativeVis()) {
@@ -7496,7 +7445,10 @@
       let s = '';
       try { s = Function.prototype.toString.call(fn); } catch (_) { continue; }
 
-      if (!fn.__aisFastStateScan && s.includes('text-input-chunk-id') && s.includes('entities') && (s.includes('class{') || s.includes('_.N(') || s.includes('_.M('))) {
+      if (!fn.__aisFastStateScan && (
+        (s.includes('this.entities=') && (s.includes('new Map') || s.includes('_.N(') || s.includes('_.M(')))
+        || (s.includes('text-input-chunk-id') && s.includes('entities') && (s.includes('class{') || s.includes('_.N(') || s.includes('_.M(')))
+      )) {
         fn.__aisFastStateScan = true;
         services.chatStateCls = fn;
         services.chatStateKey = k;
@@ -7883,7 +7835,7 @@
         if (rmMatch) services.inlineRemoveMethod = rmMatch[1];
         const bindInlineInst = (inst) => {
           services.inlinePromptSvc = inst;
-          inspectChatState(inst);
+          if (!services.chatState || !isSignalFn(services.entitiesSig)) inspectChatState(inst);
           const mSig = inst?.[services.inlineMapProp || 'H'] || inst?.F;
           if (mSig && isSignalFn(mSig)) {
             hookSignal(mSig, () => {
@@ -8078,7 +8030,10 @@
   function isCmpDefHelper(k, fn, s) {
     if (fn.__aisFastCmpDef) return false;
     if (window.__aisCmpDefKey && k === window.__aisCmpDefKey) return true;
-    if (s.length < 1000 && !/^\s*class\b/.test(s) && /template:\s*\w+\.template/.test(s)) return true;
+    if (s.length < 1200 && !/^\s*class\b/.test(s) && (
+      /template:\s*\w+\.template/.test(s)
+      || (s.includes('type:') && s.includes('template') && (s.includes('selectors') || s.includes('encapsulation') || s.includes('inputs') || s.includes('consts')))
+    )) return true;
     if (s.length < 400 && s.includes('runAll(') && s.includes('.apply(this')) return true;
     return false;
   }
@@ -17802,6 +17757,12 @@
     if (sessionEl && sessionEl.isConnected) return true;
     const origSession = document.querySelector('ms-chat-session:not(.ais-fast-session)');
     if (!origSession || !origSession.parentElement) return false;
+    if (mountedSlots.size > 0) {
+      for (const slot of mountedSlots.values()) {
+        try { ro?.unobserve(slot.el); } catch (_) {}
+      }
+      mountedSlots.clear();
+    }
 
     harvestDomNgIds();
     syncNativeStyles();
