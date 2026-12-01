@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Remake for AI Studio
 // @namespace    https://github.com/darthalex2014/Remake-For-Ai-Studio
-// @version      1.0.0
+// @version      1.0.1
 // @description  60-FPS virtualized native chat engine for Google AI Studio with Speech Studio & AI Script Director (TTS), Auto-Voice, Context Manager (filters, code compression & bulk delete), Markdown export/import, Optical PDF, and custom themes
 // @author       WyccStreams aka Alex(GoD) aka darthalex2014
 // @copyright    2026, WyccStreams aka Alex(GoD) aka darthalex2014
@@ -119,9 +119,9 @@
   window.__aisFastScriptLoaded = true;
 
   const STORAGE_KEY = 'ais_fast_native_v1';
-  const MOUNT_OVERSCAN_PX = 1200;
-  const KEEP_OVERSCAN_PX = 4800;
-  const MAX_KEPT_SLOTS = 24;
+  const MOUNT_OVERSCAN_PX = 600;
+  const KEEP_OVERSCAN_PX = 2000;
+  const MAX_KEPT_SLOTS = 28;
   const MAX_DOM_CACHE = 120;
   const MAX_HLJS_CACHE = 240;
   const MAX_G3_AST_CACHE = 24;
@@ -456,15 +456,78 @@
       display: none !important;
     }
     body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container .author-label {
-      margin-top: 0 !important;
-      margin-bottom: 3px !important;
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
       min-height: 22px !important;
+      max-height: none !important;
+      clip: auto !important;
+      clip-path: none !important;
+      overflow: visible !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      margin: 0 0 3px 0 !important;
+      padding: 0 112px 0 0 !important;
       display: flex !important;
       flex-wrap: nowrap !important;
       align-items: center !important;
-      padding-right: 112px !important;
+      justify-content: flex-start !important;
+      text-align: left !important;
       white-space: nowrap !important;
       box-sizing: border-box !important;
+    }
+    body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container.user,
+    body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container.user .virtual-scroll-container,
+    body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container.user .user-prompt-container,
+    body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container.user .turn-content {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      justify-content: flex-start !important;
+      text-align: left !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
+    body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container.user .user-prompt-container,
+    body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container.user .turn-content,
+    body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container.user ms-prompt-chunk,
+    body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container.user ms-prompt-chunk.text-chunk,
+    body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container.user ms-text-chunk,
+    body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container.user ms-text-chunk > div,
+    body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container.user ms-cmark-node,
+    body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container.user ms-cmark-node.user-chunk {
+      background: transparent !important;
+      background-color: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      align-self: stretch !important;
+      text-align: left !important;
+    }
+    body.ais-fast-active ms-chat-session.ais-fast-session ms-audio-chunk,
+    body.ais-fast-active ms-chat-session.ais-fast-session .audio-chunk.audio-chunk {
+      display: block !important;
+      width: 100% !important;
+      max-width: 380px !important;
+      align-self: flex-start !important;
+    }
+    body.ais-fast-active ms-chat-session.ais-fast-session ms-audio-chunk .audio-widget {
+      width: 100% !important;
+      min-width: min(320px, 100%) !important;
+      max-width: 380px !important;
+      box-sizing: border-box !important;
+    }
+    body.ais-fast-active ms-chat-session.ais-fast-session ms-audio-chunk audio {
+      width: 100% !important;
+      min-width: 240px !important;
+      display: block !important;
     }
     body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container .author-label .timestamp {
       white-space: nowrap !important;
@@ -4768,12 +4831,25 @@
       opacity: 1 !important;
       pointer-events: auto !important;
     }
-    body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container.ais-ctx-excluded .turn-content > ms-prompt-chunk:not(:has(> .ais-media-strip)) {
+    body.ais-fast-active ms-chat-session.ais-fast-session,
+    body.ais-fast-active ms-chat-session.ais-fast-session > ms-autoscroll-container,
+    body.ais-fast-active ms-chat-session.ais-fast-session .user-prompt-container {
+      container-type: normal !important;
+    }
+    body.ais-fast-active .dragging-overlay:not(.active) {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    body.ais-fast-active ms-chat-session.ais-fast-session > ms-items-scrollbar.user-scrolling,
+    body.ais-fast-active ms-chat-session.ais-fast-session > ms-items-scrollbar.user-scrolling .items-scrollbar-dot {
+      transition: none !important;
+    }
+    body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container.ais-ctx-excluded .turn-content > ms-prompt-chunk.text-chunk {
       opacity: 0.38;
-      transition: opacity 0.15s ease;
     }
     body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container.ais-ctx-excluded .thought-panel {
-      filter: saturate(0.5) brightness(0.78);
+      opacity: 0.55;
+      filter: none !important;
     }
     body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container.ais-ctx-excluded {
       border-left: 2px solid rgba(242, 139, 130, 0.55) !important;
@@ -5640,6 +5716,48 @@
     'ms-youtube-chunk',
   ]);
 
+  function getCmpDef(cls) {
+    if (!cls || typeof cls !== 'function') return null;
+    if (cls.oa && typeof cls.oa === 'object' && typeof cls.oa.id === 'string') return cls.oa;
+    if (cls.ia && typeof cls.ia === 'object' && typeof cls.ia.id === 'string') return cls.ia;
+    for (const k of Object.getOwnPropertyNames(cls)) {
+      if (k === 'prototype' || k === 'length' || k === 'name') continue;
+      let v;
+      try { v = cls[k]; } catch (_) { continue; }
+      if (v && typeof v === 'object' && typeof v.id === 'string' && v.id.startsWith('c') && (Array.isArray(v.styles) || typeof v.template === 'function')) {
+        return v;
+      }
+    }
+    return null;
+  }
+
+  function getCmpSelector(def) {
+    if (!def || typeof def !== 'object') return '';
+    const cand = def.ka || def.da || def.selectors;
+    if (Array.isArray(cand) && Array.isArray(cand[0]) && typeof cand[0][0] === 'string') return cand[0][0];
+    for (const k of Object.keys(def)) {
+      const v = def[k];
+      if (Array.isArray(v) && Array.isArray(v[0]) && typeof v[0][0] === 'string' && /^[a-z]+-[a-z-]+$/.test(v[0][0])) {
+        return v[0][0];
+      }
+    }
+    return '';
+  }
+
+  function getProvDef(cls) {
+    if (!cls || typeof cls !== 'function') return null;
+    if (cls.ta && typeof cls.ta.factory === 'function') return cls.ta;
+    for (const k of Object.getOwnPropertyNames(cls)) {
+      if (k === 'prototype' || k === 'length' || k === 'name') continue;
+      let v;
+      try { v = cls[k]; } catch (_) { continue; }
+      if (v && typeof v === 'object' && typeof v.factory === 'function' && 'token' in v) {
+        return v;
+      }
+    }
+    return null;
+  }
+
   let lastMakerSuiteKeyCount = -1;
   let lastMakerSuiteScanTs = 0;
 
@@ -5654,11 +5772,11 @@
     for (let i = 0; i < keys.length; i++) {
       let fn;
       try { fn = ns[keys[i]]; } catch (_) { continue; }
-      const ia = fn && fn.ia;
+      const ia = getCmpDef(fn);
       if (!ia || typeof ia.id !== 'string' || !Array.isArray(ia.styles)) continue;
 
-      // Authoritative tag match from Angular component metadata (selectors / da)
-      const directTag = (ia.selectors?.[0]?.[0] || ia.da?.[0]?.[0] || '').trim();
+      // Authoritative tag match from Angular component metadata (ka / da / selectors)
+      const directTag = getCmpSelector(ia).trim();
       if (directTag && NG_IDS[directTag] !== undefined) {
         if (ia.id.startsWith('c')) {
           NG_IDS[directTag] = ia.id;
@@ -5773,8 +5891,69 @@
   }
 
   let lastNativeStyleSyncSig = '';
+  let mbLinkSanitizing = false;
+
+  function neutralizeToxicCss(css) {
+    if (typeof css !== 'string' || (!css.includes(':has(') && !css.includes('container-type'))) return css;
+    let out = '';
+    let i = 0;
+    while (i < css.length) {
+      const idx = css.indexOf(':has(', i);
+      if (idx === -1) { out += css.slice(i); break; }
+      let depth = 1;
+      let p = idx + 5;
+      while (p < css.length && depth > 0) {
+        const ch = css[p++];
+        if (ch === '(') depth++;
+        else if (ch === ')') depth--;
+      }
+      if (css.slice(Math.max(0, idx - 5), idx) === ':not(') {
+        out += css.slice(i, p);
+      } else {
+        out += css.slice(i, idx) + ':where(.__ais_nh)';
+      }
+      i = p;
+    }
+    return out.replace(/container-type\s*:\s*[^;!}]+/g, 'container-type:normal');
+  }
+
+  function sanitizeGoogleStylesheets() {
+    const head = document.head;
+    if (!head) return;
+    const styles = head.querySelectorAll('style');
+    for (let i = 0; i < styles.length; i++) {
+      const el = styles[i];
+      if (el.__aisSanitized || el.id === 'ais-fast-layout-css' || el.id === 'ais-custom-theme-style' || el.id === 'ais-clean-mb-css') continue;
+      const txt = el.textContent || '';
+      if (txt.includes(':has(') || txt.includes('container-type')) {
+        el.textContent = neutralizeToxicCss(txt);
+      }
+      el.__aisSanitized = true;
+    }
+    if (!mbLinkSanitizing && !document.getElementById('ais-clean-mb-css')) {
+      const linkEl = [...head.querySelectorAll('link[rel="stylesheet"]')].find((l) => l.href && l.href.includes('/m=_b') && !l.__aisSanitized);
+      if (linkEl) {
+        mbLinkSanitizing = true;
+        linkEl.__aisSanitized = true;
+        fetch(linkEl.href, { cache: 'force-cache' })
+          .then((r) => (r.ok ? r.text() : ''))
+          .then((cssText) => {
+            if (!cssText || document.getElementById('ais-clean-mb-css')) return;
+            const cleanSt = document.createElement('style');
+            cleanSt.id = 'ais-clean-mb-css';
+            cleanSt.__aisSanitized = true;
+            cleanSt.textContent = neutralizeToxicCss(cssText);
+            head.insertBefore(cleanSt, linkEl);
+            linkEl.disabled = true;
+          })
+          .catch(() => {})
+          .finally(() => { mbLinkSanitizing = false; });
+      }
+    }
+  }
 
   function syncNativeStyles() {
+    sanitizeGoogleStylesheets();
     syncMakerSuiteComponentIds();
     const head = document.head;
     if (!head) return;
@@ -5832,7 +6011,11 @@
         fb.id = 'ais-fast-fallback-native-css';
         head.appendChild(fb);
       }
-      if (fb.textContent !== fallbackCss) fb.textContent = fallbackCss;
+      const cleanFbCss = neutralizeToxicCss(fallbackCss);
+      if (fb.textContent !== cleanFbCss) {
+        fb.textContent = cleanFbCss;
+        fb.__aisSanitized = true;
+      }
     }
     if (tmThemeStyleEl && head.lastElementChild !== tmThemeStyleEl) {
       head.appendChild(tmThemeStyleEl);
@@ -6026,10 +6209,12 @@
     setTitleFn: null,
     promptBoxInst: null,
     promptBoxCls: null,
-    promptBoxQkKey: 'QK',
+    promptBoxQkKey: 'eO',
     inlinePromptSvc: null,
-    inlineSigProp: 'ea',
-    inlineMapProp: 'F',
+    inlineSigProp: 'la',
+    inlineMapProp: 'H',
+    inlineRemoveMethod: 'Fo',
+    countTokensClientProp: 'Ra',
     router: null,
     routerCls: null,
     appInjector: null,
@@ -6057,18 +6242,199 @@
     lastOutgoingPayload: null,
     protoUriMethod: 'qg',
     entityKeys: {
-      drive: 'ob',
-      imageInline: 'Dk',
-      imageUrlAlt: 'Ue',
-      audioInline: 'qk',
-      fileInline: 'Rd',
-      videoInline: 'ff',
-      ytParams: 'ad',
-      fnCall: 'Wj',
-      toolAct: 'Fc',
-      parts: 'yj',
+      type: 'Cb',
+      status: 'Ec',
+      parts: 'gj',
+      feedback: 'Eo',
+      edited: 'uD',
+      genFlag: 'Qj',
+      drive: 'wb',
+      imageInline: 'Tk',
+      imageUrlAlt: 'af',
+      imageAltName: 'Ym',
+      audioInline: 'uk',
+      fileInline: 'Md',
+      videoInline: 'mf',
+      videoSample: 'Qk',
+      ytParams: 'od',
+      ytStart: 'Pj',
+      ytEnd: 'Ik',
+      fnCall: 'bk',
+      toolAct: 'Oc',
+      b64: 'uc',
+      dataUrl: 'ud',
     },
   };
+
+  const CHUNK_TYPE_VALUES = new Set([
+    'text', 'file', 'image', 'audio', 'video', 'youtube',
+    'code_execution', 'function_call', 'tool_activity',
+    'proto', 'buganizer', 'critique', 'code_search',
+  ]);
+
+  function detectChunkTypeKeyFromMap(entities) {
+    if (!(entities instanceof Map) || !entities.size) return null;
+    const inputCh = entities.get('text-input-chunk-id');
+    const list = inputCh ? [inputCh, ...entities.values()] : [...entities.values()];
+    for (let i = 0; i < Math.min(list.length, 30); i++) {
+      const ch = list[i];
+      if (!ch || typeof ch !== 'object') continue;
+      for (const k of Object.keys(ch)) {
+        if (k === 'id' || k === 'role' || k === 'text' || k === 'mode' || k === 'errorMessage') continue;
+        const v = ch[k];
+        if (typeof v === 'string' && CHUNK_TYPE_VALUES.has(v)) {
+          services.entityKeys.type = k;
+          return k;
+        }
+      }
+    }
+    return null;
+  }
+
+  function getChunkTypeKey() {
+    return services.entityKeys.type || 'Cb';
+  }
+
+  function getChunkType(ch) {
+    if (!ch || typeof ch !== 'object') return 'text';
+    const tk = services.entityKeys.type;
+    if (tk && typeof ch[tk] === 'string' && CHUNK_TYPE_VALUES.has(ch[tk])) return ch[tk];
+    if (typeof ch.Cb === 'string' && CHUNK_TYPE_VALUES.has(ch.Cb)) { services.entityKeys.type = 'Cb'; return ch.Cb; }
+    if (typeof ch.yb === 'string' && CHUNK_TYPE_VALUES.has(ch.yb)) { services.entityKeys.type = 'yb'; return ch.yb; }
+    for (const k of Object.keys(ch)) {
+      if (k === 'id' || k === 'role' || k === 'text' || k === 'mode' || k === 'errorMessage') continue;
+      const v = ch[k];
+      if (typeof v === 'string' && CHUNK_TYPE_VALUES.has(v)) {
+        services.entityKeys.type = k;
+        return v;
+      }
+    }
+    return typeof ch.text === 'string' ? 'text' : 'file';
+  }
+
+  function getChunkStatusKey() {
+    return services.entityKeys.status || 'Ec';
+  }
+
+  function getChunkStatus(ch) {
+    if (!ch || typeof ch !== 'object') return undefined;
+    const sk = services.entityKeys.status;
+    if (sk && typeof ch[sk] === 'number') return ch[sk];
+    if (typeof ch.Ec === 'number') return ch.Ec;
+    if (typeof ch.Ac === 'number') return ch.Ac;
+    return undefined;
+  }
+
+  function getChunkParts(ch) {
+    if (!ch || typeof ch !== 'object') return null;
+    const pk = services.entityKeys.parts;
+    return (pk && Array.isArray(ch[pk]) ? ch[pk] : null)
+      || (Array.isArray(ch.gj) ? ch.gj : null)
+      || (Array.isArray(ch.ej) ? ch.ej : null)
+      || (Array.isArray(ch.yj) ? ch.yj : null);
+  }
+
+  function getChunkEditedKey() {
+    return services.entityKeys.edited || 'uD';
+  }
+
+  function isChunkEdited(ch) {
+    if (!ch || typeof ch !== 'object') return false;
+    const ek = services.entityKeys.edited;
+    return Boolean((ek && ch[ek]) || ch.uD || ch.CC || ch.vC);
+  }
+
+  function readInlineB64(o) {
+    if (!o || typeof o !== 'object') return '';
+    const bk = services.entityKeys.b64;
+    return (bk && typeof o[bk] === 'string' && o[bk]) || o.uc || o.rc || o.qc || '';
+  }
+
+  function findConversationsSig(st) {
+    if (!st || typeof st !== 'object') return null;
+    if (st === services.chatState && services.fcSig) return services.fcSig;
+    for (const k of Object.keys(st)) {
+      const fn = st[k];
+      if (!isAngularSignal(fn)) continue;
+      try {
+        const val = fn();
+        if (Array.isArray(val) && val.length > 0 && val[0] && typeof val[0] === 'object' && typeof val[0].baseModel === 'function') {
+          return fn;
+        }
+      } catch (_) {}
+    }
+    for (const k of ['oc', 'fc']) {
+      if (isAngularSignal(st[k])) {
+        try { if (Array.isArray(st[k]())) return st[k]; } catch (_) {}
+      }
+    }
+    return null;
+  }
+
+  function findStateFromObj(obj) {
+    if (!obj || typeof obj !== 'object') return null;
+    if (typeof obj.entities === 'function') return obj;
+    for (const k of ['pb', 'jb', 'F', 'A']) {
+      const v = obj[k];
+      if (v && typeof v === 'object' && (typeof v.entities === 'function' || findConversationsSig(v))) return v;
+    }
+    for (const k of Object.keys(obj)) {
+      let v;
+      try { v = obj[k]; } catch (_) { continue; }
+      if (v && typeof v === 'object' && (typeof v.entities === 'function' || findConversationsSig(v))) return v;
+    }
+    return null;
+  }
+
+  function getChatStateModels(stOverride = null) {
+    const cands = [stOverride, services.chatState, findStateFromObj(services.inlinePromptSvc), findStateFromObj(services.chatCtrl)];
+    for (const st of cands) {
+      if (!st || typeof st !== 'object') continue;
+      for (const k of Object.keys(st)) {
+        const fn = st[k];
+        if (!isAngularSignal(fn)) continue;
+        try {
+          const val = fn();
+          if (Array.isArray(val) && val.length > 0 && val[0] && typeof val[0].getName === 'function') return val;
+        } catch (_) {}
+      }
+    }
+    return null;
+  }
+
+  function getChatStateSettings(stOverride = null) {
+    const cands = [stOverride, services.chatState, findStateFromObj(services.inlinePromptSvc), findStateFromObj(services.chatCtrl)];
+    for (const st of cands) {
+      if (!st || typeof st !== 'object') continue;
+      for (const k of Object.keys(st)) {
+        const fn = st[k];
+        if (!isAngularSignal(fn)) continue;
+        try {
+          const val = fn();
+          if (Array.isArray(val) && val.length > 0 && val[0] && typeof val[0] === 'object' && (typeof val[0].mediaResolution === 'function' || typeof val[0].model === 'function')) {
+            return val;
+          }
+        } catch (_) {}
+      }
+    }
+    return null;
+  }
+
+  function getCountTokensCaller() {
+    const clientProp = services.countTokensClientProp || 'Ra';
+    const ok = (o) => o && typeof o === 'object' && o[clientProp] && typeof o[clientProp] === 'object';
+    if (ok(services.chatCtrl)) return services.chatCtrl;
+    const inl = services.inlinePromptSvc;
+    if (ok(inl)) return inl;
+    if (inl && typeof inl === 'object') {
+      for (const k of Object.keys(inl)) {
+        let v;
+        try { v = inl[k]; } catch (_) { continue; }
+        if (ok(v)) return v;
+      }
+    }
+    return inl?.ua || inl?.na || services.chatCtrl || null;
+  }
 
   const PASTE_MODE_KEY = 'ais_no_text_file_paste';
   let pasteAsText = true;
@@ -6322,7 +6688,10 @@
     for (const k of Object.keys(st)) {
       let v;
       try { v = st[k]; } catch (_) { continue; }
-      if (!services.chatCtrl && v && typeof v === 'object' && (typeof v.uk === 'function' || typeof v.hk === 'function') && (v.rpc || v.A || v.waa || v.chatState)) {
+      if (!services.chatCtrl && v && typeof v === 'object' && (
+        typeof v.yoc === 'function' || typeof v.csb === 'function' || typeof v.Pda === 'function'
+        || ((typeof v.uk === 'function' || typeof v.hk === 'function') && (v.rpc || v.A || v.F || v.waa || v.chatState))
+      )) {
         services.chatCtrl = v;
       }
       if (!services.appInjector && v && typeof v === 'object' && typeof v.get === 'function') {
@@ -6333,8 +6702,9 @@
       let val;
       try { val = v(); } catch (_) { continue; }
 
-      if (!entSig && val instanceof Map && (val.has('text-input-chunk-id') || [...val.values()].some((c) => c && typeof c === 'object' && 'role' in c && 'yb' in c))) {
+      if (!entSig && val instanceof Map && (val.has('text-input-chunk-id') || [...val.values()].some((c) => c && typeof c === 'object' && 'role' in c && ('text' in c || 'Cb' in c || 'yb' in c)))) {
         entSig = v;
+        detectChunkTypeKeyFromMap(val);
       } else if (!fcSig && Array.isArray(val) && val.length > 0 && val[0] && typeof val[0] === 'object' && typeof val[0].baseModel === 'function') {
         fcSig = v;
       } else if (!errSig && k === 'error' && isSignalFn(v)) {
@@ -6403,29 +6773,34 @@
     let statusSig = null;
     let kxSig = null;
     let emSig = null;
+    let settingsObj = null;
     const streamCands = [];
     const runningNow = !!(services.isRunningSig && services.isRunningSig());
 
     for (const k of Object.keys(conv)) {
       const fn = conv[k];
+      if (!settingsObj && fn && typeof fn === 'object' && typeof fn.model === 'function') {
+        settingsObj = fn;
+        continue;
+      }
       if (!isSignalFn(fn)) continue;
       let val;
       try { val = fn(); } catch (_) { continue; }
 
       if (Array.isArray(val)) {
         const isChunkIdArr = val.length === 0
-          ? (k !== 'Qf' && k !== 'chatHistory' && k !== 'A' && k !== 'I' && k !== 'Ch' && k !== 'Vi' && k !== 'cka')
+          ? (k !== 'Xf' && k !== 'Qf' && k !== 'F' && k !== 'chatHistory' && k !== 'A' && k !== 'I' && k !== 'Ch' && k !== 'Vi' && k !== 'cka')
           : val.every((x) => typeof x === 'string') && (entities ? val.some((x) => entities.has(x)) : true);
-        if (isChunkIdArr && (val.length > idsSigLen || (val.length === idsSigLen && k === 'Ad'))) {
+        if (isChunkIdArr && (val.length > idsSigLen || (val.length === idsSigLen && (k === 'Id' || k === 'Ad')))) {
           idsSig = fn;
           idsKey = k;
           idsSigLen = val.length;
         }
       } else if (val === 'status' || val === 'not_started' || val === 'data' || val === 'end' || val === 'error' || val === 'cancel') {
         statusSig = fn;
-      } else if (k === 'Bl' || k === 'so') {
+      } else if (k === 'Fl' || k === 'Bl' || k === 'so') {
         streamSig = fn;
-      } else if (k === 'Kx') {
+      } else if (k === 'Zx' || k === 'Kx') {
         kxSig = fn;
       } else if (k === 'EM') {
         emSig = fn;
@@ -6438,7 +6813,7 @@
 
     if (!idsSig) return null;
     if (!streamSig && streamCands.length) streamSig = streamCands[0];
-    const meta = { idsSig, idsKey, streamSig, streamCands, statusSig, kxSig, emSig };
+    const meta = { idsSig, idsKey, streamSig, streamCands, statusSig, kxSig, emSig, settingsObj };
     if (idsSigLen > 0) conv.__aisFastMeta = meta;
     return meta;
   }
@@ -6507,11 +6882,11 @@
           services.appInjector = v;
         }
         inspectChatState(v);
-        if (!services.chatCtrl && v.constructor && (typeof v.uk === 'function' || typeof v.hk === 'function')) {
+        if (!services.chatCtrl && v.constructor && (typeof v.yoc === 'function' || typeof v.csb === 'function' || typeof v.Pda === 'function' || typeof v.uk === 'function' || typeof v.hk === 'function')) {
           services.chatCtrl = v;
         }
-        // Check Oa / Pa boolean running signal on chatState wrapper jb
-        if (v === services.chatState || ((typeof v.Oa === 'function' || typeof v.Pa === 'function') && typeof v.fc === 'function')) {
+        // Check Oa / Pa boolean running signal on chatState wrapper
+        if (v === services.chatState || ((typeof v.Oa === 'function' || typeof v.Pa === 'function') && findConversationsSig(v))) {
           const runFn = typeof v.Pa === 'function' ? v.Pa : v.Oa;
           if (typeof runFn === 'function') services.isRunningSig = runFn;
         }
@@ -6543,7 +6918,7 @@
           const id = ids[i];
           if (!setVal.has(id)) continue;
           const ent = entities instanceof Map ? entities.get(id) : null;
-          if (i >= tailStart || (ent && !ent.thought && ent.Ac === undefined)) out.add(id);
+          if (i >= tailStart || (ent && !ent.thought && getChunkStatus(ent) === undefined)) out.add(id);
         }
         return out;
       };
@@ -6594,7 +6969,8 @@
 
   function findFactoryKey(cls) {
     if (!cls || typeof cls !== 'function') return null;
-    if (typeof cls.S === 'function') return 'S';
+    if (typeof cls.da === 'function' && /new\s*\(/.test(Function.prototype.toString.call(cls.da))) return 'da';
+    if (typeof cls.S === 'function' && /new\s*\(/.test(Function.prototype.toString.call(cls.S))) return 'S';
     for (const k of Object.getOwnPropertyNames(cls)) {
       if (k === 'prototype' || k === 'length' || k === 'name') continue;
       const fn = cls[k];
@@ -6615,16 +6991,17 @@
       wrapped.__aisFastWrapped = true;
       cls[fk] = wrapped;
     }
-    // Angular root @Injectable singletons use cls.ta.factory (ɵprov.factory) directly
-    if (cls?.ta && typeof cls.ta.factory === 'function' && !cls.ta.factory.__aisFastWrapped) {
-      const origFac = cls.ta.factory;
+    // Angular root @Injectable singletons use ɵprov.factory directly
+    const prov = getProvDef(cls);
+    if (prov && typeof prov.factory === 'function' && !prov.factory.__aisFastWrapped) {
+      const origFac = prov.factory;
       const wrappedFac = function () {
         const inst = origFac.apply(this, arguments);
         try { onInst(inst); } catch (_) {}
         return inst;
       };
       wrappedFac.__aisFastWrapped = true;
-      cls.ta.factory = wrappedFac;
+      prov.factory = wrappedFac;
     }
   }
 
@@ -6688,7 +7065,7 @@
       let s = '';
       try { s = Function.prototype.toString.call(fn); } catch (_) { continue; }
       if (s.length > 2200) continue;
-      const isVb = s.includes('.join(" ")') && s.includes('.map(_.$n)');
+      const isVb = s.includes('.join(" ")') && s.includes('.flatMap(') && /\.map\(_\.\w+\)/.test(s);
       const isQvb = s.includes('.join(" ")') && s.includes('getInteraction()') && s.includes('.flatMap(');
       if (isVb || isQvb) {
         const m = s.match(/return\s+_\.(\w+)\([^)]*\.join\(/);
@@ -6698,7 +7075,7 @@
         }
       }
     }
-    if (!jbKey || targetKeys.length < 2 || typeof ns[jbKey] !== 'function') return;
+    if (!jbKey || targetKeys.length < 1 || typeof ns[jbKey] !== 'function') return;
     const origJb = ns[jbKey];
     if (!origJb.__aisFastHashHook) {
       const hookedJb = function (inputStr) {
@@ -6743,10 +7120,13 @@
 
   function findCtrlStateHolder(ctrl) {
     if (!ctrl || typeof ctrl !== 'object') return null;
-    if (ctrl.A && typeof ctrl.A.entities === 'function' && typeof ctrl.A.fc === 'function') return ctrl.A;
+    for (const pref of ['F', 'A', 'pb', 'jb']) {
+      const v = ctrl[pref];
+      if (v && typeof v === 'object' && typeof v.entities === 'function' && findConversationsSig(v)) return v;
+    }
     for (const k of Object.keys(ctrl)) {
       const v = ctrl[k];
-      if (v && typeof v === 'object' && typeof v.entities === 'function' && typeof v.fc === 'function') return v;
+      if (v && typeof v === 'object' && typeof v.entities === 'function' && findConversationsSig(v)) return v;
     }
     return null;
   }
@@ -6760,10 +7140,11 @@
   }
 
   function canStripStaleSignature(ch) {
-    if (!ch || ch.yb !== 'text' || ch.thought || typeof ch.text !== 'string' || !ch.text || !Array.isArray(ch.ej)) return false;
-    for (let i = 0; i < ch.ej.length; i++) {
+    const parts = getChunkParts(ch);
+    if (!ch || getChunkType(ch) !== 'text' || ch.thought || typeof ch.text !== 'string' || !ch.text || !Array.isArray(parts)) return false;
+    for (let i = 0; i < parts.length; i++) {
       try {
-        const o = ch.ej[i]?.toObject?.();
+        const o = parts[i]?.toObject?.();
         if (o && (o.executableCode || o.codeExecutionResult || o.functionCall || o.functionResponse)) return false;
       } catch (_) {}
     }
@@ -6805,9 +7186,10 @@
             const dropSig = (wi >= cutAt) && canStripStaleSignature(ch);
             if (!textChanged && !dropSig) return ch;
             changed = true;
+            const tk = getChunkTypeKey();
             return {
               id: ch.id,
-              yb: ch.yb || 'text',
+              [tk]: getChunkType(ch) || 'text',
               role: ch.role,
               text: nextText,
               thought: Boolean(ch.thought),
@@ -6817,7 +7199,7 @@
             let tailIdx = outChunks.length - 1;
             while (tailIdx >= 0) {
               const tc = outChunks[tailIdx];
-              if (tc && tc.role === 'model' && !tc.thought && !tc.text && (!tc.yb || tc.yb === 'text')) {
+              if (tc && tc.role === 'model' && !tc.thought && !tc.text && getChunkType(tc) === 'text') {
                 tailIdx--;
                 continue;
               }
@@ -6829,11 +7211,12 @@
                 userBlockStart--;
               }
               const modNonce = Date.now().toString(36);
+              const tk = getChunkTypeKey();
               outChunks.splice(
                 userBlockStart,
                 0,
-                { id: `__ais_mod_u_${modNonce}`, yb: 'text', role: 'user', text: modPayload.modulesText, thought: false },
-                { id: `__ais_mod_m_${modNonce}`, yb: 'text', role: 'model', text: modPayload.modelAck, thought: false }
+                { id: `__ais_mod_u_${modNonce}`, [tk]: 'text', role: 'user', text: modPayload.modulesText, thought: false },
+                { id: `__ais_mod_m_${modNonce}`, [tk]: 'text', role: 'model', text: modPayload.modelAck, thought: false }
               );
               changed = true;
             }
@@ -6876,9 +7259,9 @@
       }
       const stateHolder = findCtrlStateHolder(ctrl);
       const idx = typeof index === 'number' ? index : 0;
-      const conv = stateHolder?.fc?.()?.[idx];
+      const conv = findConversationsSig(stateHolder)?.()?.[idx];
       const entities = stateHolder?.entities?.();
-      const idsKey = (conv && entities instanceof Map) ? (resolveConvSignals(conv, entities)?.idsKey || (typeof conv.Ad === 'function' ? 'Ad' : null)) : null;
+      const idsKey = (conv && entities instanceof Map) ? (resolveConvSignals(conv, entities)?.idsKey || (typeof conv.Id === 'function' ? 'Id' : (typeof conv.Ad === 'function' ? 'Ad' : null))) : null;
       if (!stateHolder || !conv || !idsKey || !(entities instanceof Map)) {
         return origAnb.apply(this, arguments);
       }
@@ -7113,16 +7496,21 @@
       let s = '';
       try { s = Function.prototype.toString.call(fn); } catch (_) { continue; }
 
-      if (!fn.__aisFastStateScan && s.includes('text-input-chunk-id') && s.includes('entities') && (s.includes('class{') || s.includes('_.M('))) {
+      if (!fn.__aisFastStateScan && s.includes('text-input-chunk-id') && s.includes('entities') && (s.includes('class{') || s.includes('_.N(') || s.includes('_.M('))) {
         fn.__aisFastStateScan = true;
         services.chatStateCls = fn;
         services.chatStateKey = k;
         wrapFactory(fn, (inst) => inspectChatState(inst));
       }
 
-      if (!fn.__aisFastCtrlScan && s.includes('new WeakMap') && s.includes('new WeakSet') && (typeof fn.prototype?.uk === 'function' || typeof fn.prototype?.hk === 'function')) {
+      if (!fn.__aisFastCtrlScan && fn.prototype && (
+        s.includes('PDF file size cannot exceed 50MB.')
+        || s.includes('Branch failed during proto generation:')
+        || (s.includes('new WeakMap') && s.includes('new WeakSet') && (typeof fn.prototype?.uk === 'function' || typeof fn.prototype?.hk === 'function'))
+      )) {
         fn.__aisFastCtrlScan = true;
         services.chatCtrlCls = fn;
+        try { wrapChatCtrlPdfHook(fn.prototype); } catch (_) {}
         if (!auxPatchesDone.hideThoughts && !window.__aisHideThoughtsPatched) {
           for (const mk of Object.getOwnPropertyNames(fn.prototype)) {
             if (mk === 'constructor') continue;
@@ -7224,7 +7612,7 @@
         }
       }
 
-      if (!auxPatchesDone.hideThoughts && !window.__aisHideThoughtsPatched && s.length < 600 && s.includes('.findIndex(') && s.includes('.slice(') && s.includes('.Ad(')) {
+      if (!auxPatchesDone.hideThoughts && !window.__aisHideThoughtsPatched && s.length < 700 && s.includes('.findIndex(') && s.includes('.slice(0,') && (s.includes('.model()') || s.includes('.Id(') || s.includes('.Ad(') || s.includes('.Fl(') || s.includes('.Bl('))) {
         wrapContextSender(ns, k);
       }
 
@@ -7259,6 +7647,8 @@
       }
       if (!services.countTokensFn && s.length < 700 && s.includes('thought') && s.includes('.setModel(') && s.includes('"youtube"')) {
         services.countTokensFn = fn;
+        const mCli = s.match(/yield\s+\w+\(a\.(\w+),/);
+        if (mCli) services.countTokensClientProp = mCli[1];
       }
       if (!services.ttsWaaSvc && s.includes('visibilitychange') && s.includes('getMetadata') && fn.prototype?.getMetadata) {
         fn.__aisFastTtsWaaScan = true;
@@ -7268,14 +7658,16 @@
       }
       if (!services.ttsWaaTokenFn && s.includes('.snapshot({') && s.length < 300) {
         services.ttsWaaTokenFn = fn;
+        const mReady = s.match(/yield\s+a\.(\w+)\s*;/);
+        if (mReady) services.ttsWaaReadyProp = mReady[1];
       }
-      if (!services.ttsChallengeFn && s.includes('.flatMap(') && s.includes('.join(" ")') && s.length < 220) {
+      if (!services.ttsChallengeFn && s.includes('.flatMap(') && s.includes('.join(" ")') && s.length < 260) {
         services.ttsChallengeFn = fn;
       }
-      if (!services.ttsReqCls && fn.prototype && typeof fn.prototype.setModel === 'function' && typeof fn.prototype.setApiKey === 'function' && typeof fn.prototype.ti === 'function') {
+      if (!services.ttsReqCls && fn.prototype && typeof fn.prototype.setModel === 'function' && typeof fn.prototype.setApiKey === 'function' && typeof fn.prototype.getModel === 'function' && typeof fn.prototype.setPrompt !== 'function') {
         services.ttsReqCls = fn;
       }
-      if (fn.ta && typeof fn.ta.factory === 'function' && !fn.__aisTtsFacScan && (s.includes('this.Ja=') || s.includes('this.Da=') || s.includes('this.ud='))) {
+      if (getProvDef(fn) && !fn.__aisTtsFacScan && (s.includes('this.Ja=') || s.includes('this.Da=') || s.includes('this.ud=') || s.includes('this.Ra='))) {
         fn.__aisTtsFacScan = true;
         wrapFactory(fn, (inst) => {
           if (!inst || typeof inst !== 'object') return;
@@ -7286,7 +7678,7 @@
               if (inst.ud) services.ttsUdRpcClient = v;
               if (!services.ttsRpcClient) services.ttsRpcClient = v;
             }
-            if (typeof v.getMetadata === 'function' && 'H' in v && typeof v.F === 'boolean') {
+            if (typeof v.getMetadata === 'function') {
               try {
                 if (String(v.getMetadata).includes('X-Goog-Api-Key')) {
                   if (inst.ud) services.ttsUdWaaSvc = v;
@@ -7317,7 +7709,7 @@
         services.deleteChunkFn = fn;
       }
 
-      if (!services.rerunSliceFn && s.length < 700 && s.includes('.findIndex(') && s.includes('.slice(') && (s.includes('.Bl(') || s.includes('.Dd(') || s.includes('.Ad('))) {
+      if (!services.rerunSliceFn && s.length < 700 && s.includes('.findIndex(') && s.includes('.slice(0,') && (s.includes('.model()') || s.includes('.Id(') || s.includes('.Fl(') || s.includes('.Bl(') || s.includes('.Dd(') || s.includes('.Ad('))) {
         if (!ns[k]?.__aisHideThoughts) wrapContextSender(ns, k);
         services.rerunSliceFn = ns[k];
         services.rerunSliceKey = k;
@@ -7484,11 +7876,15 @@
       if (!auxPatchesDone.inline && !window.__aisSmartInlineMedia && fn.prototype && s.includes('this.promptText=') && s.includes('.asReadonly()') && s.includes('this.totalTokenCount=')) {
         services.inlinePromptCls = fn;
         const sigProp = s.match(/this\.promptText\s*=\s*this\.(\w+)\.asReadonly\(\)/)?.[1];
-        const mapProp = s.match(/this\.A\s*=\s*this\.(\w+)\.asReadonly\(\)/)?.[1];
+        const mapProp = s.match(/this\.promptText\s*=\s*this\.\w+\.asReadonly\(\);this\.(\w+)=_\.\w+\(\);this\.\w+=this\.\1\.asReadonly\(\)/)?.[1]
+          || s.match(/this\.(?:F|A)\s*=\s*this\.(\w+)\.asReadonly\(\)/)?.[1];
         if (mapProp) services.inlineMapProp = mapProp;
+        const rmMatch = s.match(/==="AUDIO"[^;]*;?\w+\|\|this\.(\w+)\(/);
+        if (rmMatch) services.inlineRemoveMethod = rmMatch[1];
         const bindInlineInst = (inst) => {
           services.inlinePromptSvc = inst;
-          const mSig = inst?.[services.inlineMapProp || 'F'];
+          inspectChatState(inst);
+          const mSig = inst?.[services.inlineMapProp || 'H'] || inst?.F;
           if (mSig && isSignalFn(mSig)) {
             hookSignal(mSig, () => {
               if (!inSyncComposerVFile) queueMicrotask(() => syncComposerVFileUi());
@@ -7548,7 +7944,7 @@
       // Prompt box Run-disabled computed signal discovery (lets pending Virtual Files unlock Send even when textarea is empty)
       if (!services.promptBoxQkKeyFound && s.includes('disabled()') && s.includes('promptText().length>0')) {
         services.promptBoxCls = fn;
-        const qkMatch = s.match(/this\.(\w+)=_\.Y\(\([^)]*\)=>\{if\(this\.disabled\(\)\)return!0/);
+        const qkMatch = s.match(/this\.(\w+)=_\.\w+\(\([^)]*\)=>\{if\(this\.disabled\(\)\)return!0/);
         if (qkMatch) {
           services.promptBoxQkKey = qkMatch[1];
           services.promptBoxQkKeyFound = true;
@@ -7556,7 +7952,8 @@
         }
       }
 
-      if (!auxPatchesDone.stt && fn.ia && (fn.ia.da?.[0]?.[0] === 'ms-stt-button' || fn.ia.selectors?.[0]?.[0] === 'ms-stt-button')) {
+      const sttDef = !auxPatchesDone.stt ? getCmpDef(fn) : null;
+      if (!auxPatchesDone.stt && sttDef && getCmpSelector(sttDef) === 'ms-stt-button') {
         wrapSttComponent(fn);
       }
 
@@ -7612,37 +8009,67 @@
       if (!services.entityKeysScanned && s.includes('codeExecutionData') && s.includes('functionCall') && s.includes('a.grounding')) {
         services.entityKeysScanned = true;
         const ek = services.entityKeys;
-        const mUrl = s.match(/a\.(\w+)\)==null\?void 0:\w+\.url/);
+        const mUrl = s.match(/[ab]\.(\w+)\)==null\?void 0:\w+\.url/);
         if (mUrl) ek.imageInline = mUrl[1];
         const mDrive = s.match(/\(\w+=a\.(\w+)\)==null\?void 0:\w+\.id\)/);
         if (mDrive) ek.drive = mDrive[1];
-        const mYt = s.match(/a\.(\w+)\)\)==null\?void 0:\w+\.\w+\)/) || s.match(/c=a\.(\w+),d=b\.\w+[\s\S]*?videoId/);
-        void mYt;
-        const mVid = s.match(/\w+=a\.(\w+),d=b\.\w+[\s\S]*?videoId/);
+        const mVid = s.match(/\w+=a\.(\w+),\w+=b\.\1[\s\S]{0,120}?videoId/);
         if (mVid) ek.ytParams = mVid[1];
-        const mFn = s.match(/\w+=a\.(\w+);e=b\.\w+[\s\S]*?functionCall/);
+        const mYtSE = s.match(/(\w+)\.videoId===(\w+)\.videoId&&\1\.(\w+)===\2\.\3&&\1\.(\w+)===\2\.\4&&\1\.fps/);
+        if (mYtSE) { ek.ytStart = mYtSE[3]; ek.ytEnd = mYtSE[4]; }
+        const mFn = s.match(/\w+=a\.(\w+);\w+=b\.\1;[\s\S]{0,100}?functionCall/);
         if (mFn) ek.fnCall = mFn[1];
-        const mTool = s.match(/a=a\.(\w+),b=b\.\w+[\s\S]*?toolType/);
+        const mTool = s.match(/\w+=a\.(\w+),\w+=b\.\1[\s\S]{0,100}?toolType/);
         if (mTool) ek.toolAct = mTool[1];
       }
       if (!services.entitySerScanned && s.includes('case "function_call":') && s.includes('case "audio":') && s.includes('case "file":')) {
         services.entitySerScanned = true;
         const ek = services.entityKeys;
-        const mParts = s.match(/if\(a\.(\w+)\)\{[^}]*?case "text"/);
+        const mType = s.match(/switch\(\w+\.(\w+)\)\{case\s*"text":/);
+        if (mType) ek.type = mType[1];
+        const mParts = s.match(/if\(\w+\.(\w+)\)\{[\s\S]{0,120}?case\s*"text"/);
         if (mParts) ek.parts = mParts[1];
-        const mFile = s.match(/case "file":[\s\S]*?&&\(\w+=a\.(\w+)\)\)==null\?void 0:\w+\.\w+\)/);
-        const mFileInl = s.match(/case "proto":let \w+;if\(\(\w+=a\.(\w+)\)==null/);
+        const imgIdx = s.indexOf('case "image":');
+        const fileIdx = s.indexOf('case "file":');
+        if (imgIdx >= 0 && fileIdx > imgIdx) {
+          const imgMatches = [...s.slice(imgIdx, fileIdx).matchAll(/\(\w+=\w+\.(\w+)\)==\s*null\?0:\w+\.(\w+)/g)];
+          if (imgMatches[0]?.[1]) ek.drive = imgMatches[0][1];
+          if (imgMatches[1]?.[1]) { ek.imageUrlAlt = imgMatches[1][1]; if (imgMatches[1][2]) ek.b64 = imgMatches[1][2]; }
+          if (imgMatches[2]?.[1]) ek.imageInline = imgMatches[2][1];
+        }
+        const mFileInl = s.match(/case\s*"proto":[\s\S]{0,80}?\(\w+=\w+\.(\w+)\)==\s*null/);
         if (mFileInl) ek.fileInline = mFileInl[1];
-        const mAudInl = s.match(/case "audio":[\s\S]*?\(\w+=a\.(\w+)\)==null\?0:\w+\.\w+/);
-        const mAudInl2 = s.match(/case "audio":[\s\S]*?let \w+;if\(\(\w+=a\.(\w+)\)==null\?0:\w+\.\w+\)return [\s\S]*?thoughtSignature/);
-        if (mAudInl2) ek.audioInline = mAudInl2[1];
-        else if (mAudInl) {
-          const allAud = [...s.slice(s.indexOf('case "audio":'), s.indexOf('case "video":')).matchAll(/\(\w+=a\.(\w+)\)==null/g)];
+        const audIdx = s.indexOf('case "audio":');
+        const vidIdx = s.indexOf('case "video":');
+        if (audIdx >= 0 && vidIdx > audIdx) {
+          const allAud = [...s.slice(audIdx, vidIdx).matchAll(/\(\w+=\w+\.(\w+)\)==\s*null\?0:\w+\.(\w+)/g)];
           if (allAud[1]?.[1]) ek.audioInline = allAud[1][1];
         }
-        const mVidInl = s.match(/case "video":[\s\S]*?else\{let \w+;if\(\(\w+=a\.(\w+)\)==null/);
-        if (mVidInl) ek.videoInline = mVidInl[1];
-        void mFile;
+        const ytIdx = s.indexOf('case "youtube":');
+        if (vidIdx >= 0 && ytIdx > vidIdx) {
+          const mVidInl = s.slice(vidIdx, ytIdx).match(/else\{[\s\S]{0,60}?\(\w+=\w+\.(\w+)\)==\s*null\?0:\w+\.(\w+)/);
+          if (mVidInl) { ek.videoInline = mVidInl[1]; if (mVidInl[2]) ek.videoSample = mVidInl[2]; }
+        }
+        const mYt = s.match(/case\s*"youtube":[\s\S]{0,80}?\(\w+=\w+\.(\w+)\)==\s*null\|\|!\w+\.videoId/);
+        if (mYt) ek.ytParams = mYt[1];
+      }
+      if (!services.inlineChunkKeysScanned && s.length < 900 && s.includes('mode:"edit"') && s.includes('frames:[]') && s.includes('tokenCount:')) {
+        services.inlineChunkKeysScanned = true;
+        const ek = services.entityKeys;
+        const mEd = s.match(/duration:\w+\.duration,(\w+):!1,frames:\[\]/);
+        if (mEd) ek.edited = mEd[1];
+        const mSt = s.match(/tokenCount:\w+\.tokenCount,(\w+):\w+\.\1/);
+        if (mSt) ek.status = mSt[1];
+        const mDu = s.match(/,(\w+):\w+\.\1\}/);
+        if (mDu) ek.dataUrl = mDu[1];
+      }
+      if (!services.antiDelKeysScanned && s.length < 1800 && s.includes('safetyRatings') && s.includes('finishReason') && s.includes('.delete(')) {
+        services.antiDelKeysScanned = true;
+        const ek = services.entityKeys;
+        const mStFb = s.match(/tokenCount:0,(\w+):1,(\w+):/);
+        if (mStFb) { ek.status = mStFb[1]; ek.feedback = mStFb[2]; antiDelQoKey = mStFb[2]; }
+        const mGen = s.match(/:"text",(\w+):!1,id:/);
+        if (mGen) { ek.genFlag = mGen[1]; antiDelGenKey = mGen[1]; }
       }
     }
     scannedNsKeys = keys.length;
@@ -7816,19 +8243,21 @@
 
     const handleCmpDef = (ns, def) => {
       scanMakerSuite(ns);
-      const sel = def?.da?.[0]?.[0];
+      const sel = getCmpSelector(def);
       if (!sel) return;
 
       if (sel === 'mat-expansion-panel' || sel === 'mat-expansion-panel-header') {
-        const stArr = Array.isArray(def.styles) && def.styles.length ? def.styles : def.type?.ia?.styles;
+        const curCmpDef = getCmpDef(def.type);
+        const stArr = Array.isArray(def.styles) && def.styles.length ? def.styles : curCmpDef?.styles;
         if (Array.isArray(stArr) && stArr.length) {
           capturedGlobalStyles.set(sel, stArr);
           syncNativeStyles();
         } else if (def.type) {
           const cmpType = def.type;
           queueMicrotask(() => {
-            if (Array.isArray(cmpType.ia?.styles) && cmpType.ia.styles.length) {
-              capturedGlobalStyles.set(sel, cmpType.ia.styles);
+            const d2 = getCmpDef(cmpType);
+            if (Array.isArray(d2?.styles) && d2.styles.length) {
+              capturedGlobalStyles.set(sel, d2.styles);
               syncNativeStyles();
             }
           });
@@ -7843,13 +8272,14 @@
       if (NG_IDS[sel] !== undefined && def.type) {
         const cmpType = def.type;
         queueMicrotask(() => {
-          const liveId = cmpType.ia?.id;
+          const d2 = getCmpDef(cmpType);
+          const liveId = d2?.id;
           if (typeof liveId === 'string' && liveId.startsWith('c')) {
             NG_IDS[sel] = liveId;
             verifiedNgIds.add(sel);
           }
-          if (!capturedRawStyles.has(sel) && hasRealStyles(cmpType.ia?.styles)) {
-            capturedRawStyles.set(sel, cmpType.ia.styles);
+          if (!capturedRawStyles.has(sel) && hasRealStyles(d2?.styles)) {
+            capturedRawStyles.set(sel, d2.styles);
           }
           syncNativeStyles();
         });
@@ -11273,7 +11703,7 @@
   ]);
 
   function extractPromptFeedback(ch) {
-    const vo = ch?.vo;
+    const vo = findChunkQo(ch)?.val || ch?.Eo || ch?.vo || ch?.qo;
     if (!vo || typeof vo !== 'object') return null;
     const reason = Number(vo.finishReason ?? 0);
     const finishMessage = typeof vo.finishMessage === 'string' ? vo.finishMessage.trim() : '';
@@ -11282,8 +11712,11 @@
     for (const r of rawRatings) {
       if (!r || typeof r !== 'object') continue;
       let cat = Number(r.category ?? r.harmCategory ?? 0);
+      if (!cat && typeof r.Rl === 'function') { try { cat = Number(r.Rl() || 0); } catch (_) {} }
       if (!cat && typeof r.Ml === 'function') { try { cat = Number(r.Ml() || 0); } catch (_) {} }
+      if (!cat) { const f3 = readJspbField(r, 3); if (typeof f3 === 'number') cat = f3; }
       let prob = Number(r.probability ?? r.prob ?? 0);
+      if (!prob) { const f4 = readJspbField(r, 4); if (typeof f4 === 'number') prob = f4; }
       if (!prob && r.v?.[3] !== undefined) prob = Number(r.v[3] || 0);
       if (cat > 0 && prob >= 1 && prob <= 4) {
         ratings.push({ category: cat, probability: prob });
@@ -11304,8 +11737,8 @@
   const rescuedNotices = new Map();
   const dismissedFeedbackIds = new Set();
   let lastRestoredThoughtIds = null;
-  let antiDelQoKey = 'qo';
-  let antiDelGenKey = 'Nj';
+  let antiDelQoKey = 'Eo';
+  let antiDelGenKey = 'Qj';
 
   function findChunkQo(chunk) {
     if (!chunk || typeof chunk !== 'object') return null;
@@ -11371,8 +11804,11 @@
           rescuedNotices.delete(nId);
           dismissedFeedbackIds.delete(nId);
           domCache.delete(nId);
-        } else if (cur.Ac === undefined) {
+        } else if (getChunkStatus(cur) === undefined) {
+          const sk = getChunkStatusKey();
           newMap.set(nId, Object.assign({}, cur, {
+            [sk]: 1,
+            Ec: 1,
             Ac: 1,
             tokenCount: typeof cur.tokenCount === 'number' ? cur.tokenCount : 0,
           }));
@@ -11417,9 +11853,11 @@
 
     const restoredThoughtIds = [];
     let rescuedAnswerText = '';
+    const skDel = getChunkStatusKey();
     for (const rc of removedModelChunks) {
       if (rc.thought) {
-        newMap.set(rc.id, Object.assign({}, rc, { [genKey]: false, Qj: false, Oj: false, Ac: typeof rc.Ac === 'number' ? rc.Ac : 1 }));
+        const stVal = getChunkStatus(rc) ?? 1;
+        newMap.set(rc.id, Object.assign({}, rc, { [genKey]: false, Qj: false, Oj: false, [skDel]: stVal, Ec: stVal, Ac: stVal }));
         if (rc.id !== blockedPlaceholder.id) restoredThoughtIds.push(rc.id);
       } else if (rc.text) {
         rescuedAnswerText += (rescuedAnswerText ? '\n\n' : '') + rc.text;
@@ -11436,13 +11874,16 @@
       finalText = '...';
     }
 
+    const bpSt = getChunkStatus(blockedPlaceholder) ?? 1;
     const patchObj = {
       text: finalText,
       errorMessage: undefined,
       [genKey]: false,
       Qj: false,
       Oj: false,
-      Ac: typeof blockedPlaceholder.Ac === 'number' ? blockedPlaceholder.Ac : 1,
+      [skDel]: bpSt,
+      Ec: bpSt,
+      Ac: bpSt,
       tokenCount: typeof blockedPlaceholder.tokenCount === 'number' ? blockedPlaceholder.tokenCount : 0,
     };
     if (blockedQo) patchObj[blockedQo.key] = undefined;
@@ -11725,8 +12166,7 @@
         expanded: !ex,
       };
     }
-    const ek = services.entityKeys;
-    const parts = ch[ek.parts] || ch.ej || ch.yj;
+    const parts = getChunkParts(ch);
     const part0 = Array.isArray(parts) ? getJspbArray(parts[0]) : null;
     if (part0) {
       const execArr = getJspbArray(part0[7]);
@@ -11763,7 +12203,7 @@
   function extractFunctionCallData(ch) {
     if (!ch || typeof ch !== 'object') return null;
     const ek = services.entityKeys;
-    const wj = ch[ek.fnCall] || ch.Vj || ch.Wj || null;
+    const wj = ch[ek.fnCall] || ch.bk || ch.Vj || ch.Wj || null;
     if (wj?.functionCall) {
       return {
         name: String(wj.functionCall.name || 'function_call'),
@@ -11772,7 +12212,7 @@
         response: wj.response != null ? String(wj.response) : '',
       };
     }
-    const parts = ch[ek.parts] || ch.ej || ch.yj;
+    const parts = getChunkParts(ch);
     const part0 = Array.isArray(parts) ? getJspbArray(parts[0]) : null;
     const fnArr = part0 ? getJspbArray(part0[10]) : null;
     if (fnArr) {
@@ -11789,7 +12229,7 @@
   function extractToolActivityData(ch) {
     if (!ch || typeof ch !== 'object') return null;
     const ek = services.entityKeys;
-    const fc = ch[ek.toolAct] || ch.Gc || ch.Fc || null;
+    const fc = ch[ek.toolAct] || ch.Oc || ch.Gc || ch.Fc || null;
     if (!fc || typeof fc !== 'object') return null;
     const rawToolType = String(fc.toolType || 'tool_activity');
     const info = getToolDisplayInfo(rawToolType);
@@ -12332,6 +12772,39 @@
   const driveThumbRetryCount = new Map();
   const driveMediaUrlCache = new Map();
   const driveMediaInflight = new Set();
+  const inlineMediaBlobUrlCache = new Map();
+
+  function getCachedInlineBlobUrl(cacheKey, dataUrl, base64, mimeType) {
+    if (!cacheKey) return '';
+    if (inlineMediaBlobUrlCache.has(cacheKey)) return inlineMediaBlobUrlCache.get(cacheKey);
+    let rawB64 = base64 || '';
+    let mime = mimeType || 'application/octet-stream';
+    if (!rawB64 && typeof dataUrl === 'string' && dataUrl.startsWith('data:')) {
+      const comma = dataUrl.indexOf(',');
+      if (comma > 0 && dataUrl.slice(0, comma).includes(';base64')) {
+        rawB64 = dataUrl.slice(comma + 1);
+        const m = dataUrl.slice(5, comma).split(';')[0];
+        if (m) mime = m;
+      }
+    }
+    if (!rawB64 || rawB64.length < 512) return '';
+    try {
+      const bin = atob(rawB64);
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([u8], { type: mime }));
+      if (inlineMediaBlobUrlCache.size > 160) {
+        const oldestKey = inlineMediaBlobUrlCache.keys().next().value;
+        const oldUrl = inlineMediaBlobUrlCache.get(oldestKey);
+        inlineMediaBlobUrlCache.delete(oldestKey);
+        try { URL.revokeObjectURL(oldUrl); } catch (_) {}
+      }
+      inlineMediaBlobUrlCache.set(cacheKey, url);
+      return url;
+    } catch (_) {
+      return '';
+    }
+  }
   const driveTextCache = new Map();
   const driveTextInflight = new Set();
   const driveTextFailed = new Set();
@@ -12705,11 +13178,12 @@
       cont.setAttribute(imC, '');
       cont.className = 'image-container';
 
-      const src = att.dataUrl || att.driveMediaUrl || (att.base64 && att.mimeType ? `data:${att.mimeType};base64,${att.base64}` : '') || att.thumbnailLink || '';
+      const src = att.blobUrl || att.dataUrl || att.driveMediaUrl || (att.base64 && att.mimeType ? `data:${att.mimeType};base64,${att.base64}` : '') || att.thumbnailLink || '';
       if (src) {
         const img = document.createElement('img');
         img.setAttribute(imC, '');
         img.className = 'loaded-image';
+        img.decoding = 'async';
         img.alt = att.name || 'Image';
         img.src = src;
         img.addEventListener('click', (e) => {
@@ -12991,6 +13465,7 @@
       preview.classList.add('ais-has-thumb-img');
       const thumbImg = document.createElement('img');
       thumbImg.setAttribute(fcC, '');
+      thumbImg.decoding = 'async';
       thumbImg.alt = 'file thumbnail';
       thumbImg.className = 'thumbnail-img ng-star-inserted';
       thumbImg.src = att.thumbnailLink;
@@ -13149,8 +13624,10 @@
       entities: typeof st?.entities === 'function' ? st.entities() : info.entities,
       Xp: typeof st?.Xp === 'function' ? st.Xp() : '',
       lw: typeof st?.lw === 'function' ? st.lw() : undefined,
-      Qf: typeof st?.Qf === 'function' ? st.Qf() : [],
-      fc: typeof st?.fc === 'function' ? st.fc() : [],
+      Qf: typeof st?.Xf === 'function' ? st.Xf() : (typeof st?.Qf === 'function' ? st.Qf() : []),
+      Xf: typeof st?.Xf === 'function' ? st.Xf() : (typeof st?.Qf === 'function' ? st.Qf() : []),
+      fc: findConversationsSig(st)?.() || [],
+      oc: findConversationsSig(st)?.() || [],
     };
     const payload = {
       title: `Branch of ${baseTitle}`,
@@ -14913,7 +15390,7 @@
     let tailErrChunk = (validStreamId && entities.get(validStreamId)?.errorMessage)
       ? entities.get(validStreamId)
       : null;
-    let tailHasActiveFlag = !!(validStreamId && (entities.get(validStreamId)?.Qj || entities.get(validStreamId)?.Oj) && !entities.get(validStreamId)?.errorMessage);
+    let tailHasActiveFlag = !!(validStreamId && (entities.get(validStreamId)?.Qj || entities.get(validStreamId)?.Oj || entities.get(validStreamId)?.incomplete) && !entities.get(validStreamId)?.errorMessage);
     if (!tailErrChunk) {
       const idsArr = meta.idsSig ? (meta.idsSig() || []) : [];
       for (let idx = idsArr.length - 1; idx >= 0; idx--) {
@@ -14922,7 +15399,7 @@
         if (ch.role === 'user') break;
         if (ch.role === 'model' && !ch.thought) {
           if (ch.errorMessage) { tailErrChunk = ch; break; }
-          if (ch.Qj || ch.Oj) { tailHasActiveFlag = true; break; }
+          if (ch.Qj || ch.Oj || ch.incomplete) { tailHasActiveFlag = true; break; }
           if ((ch.text || '').trim()) break;
         }
       }
@@ -14958,6 +15435,7 @@
       statusSig: meta.statusSig,
       kxSig: meta.kxSig,
       emSig: meta.emSig,
+      settingsObj: meta.settingsObj,
       convStatus,
       streamingId: validStreamId,
       runningSigVal,
@@ -14966,15 +15444,16 @@
   }
 
   function describeAttachment(ch) {
-    if (!ch || ch.yb === 'text') return null;
+    const chType = getChunkType(ch);
+    if (!ch || chType === 'text') return null;
     const ek = services.entityKeys;
-    const driveObj = ch[ek.drive] || ch.ob || ch.pb || null;
-    const imgInl = ch[ek.imageInline] || ch.Dk || ch.Ek || null;
-    const fileInl = ch[ek.fileInline] || ch.Rd || ch.Qd || null;
-    const audInl = ch[ek.audioInline] || ch.qk || ch.pk || null;
-    const vidInl = ch[ek.videoInline] || ch.ff || ch.bf || null;
-    const ytObj = ch[ek.ytParams] || ch.ad || ch.Zc || null;
-    const imgUrlAlt = ch[ek.imageUrlAlt] || ch.Ue || null;
+    const driveObj = ch[ek.drive] || ch.wb || ch.ob || ch.pb || null;
+    const imgInl = ch[ek.imageInline] || ch.Tk || ch.Dk || ch.Ek || null;
+    const fileInl = ch[ek.fileInline] || ch.Md || ch.Rd || ch.Qd || null;
+    const audInl = ch[ek.audioInline] || ch.uk || ch.qk || ch.pk || null;
+    const vidInl = ch[ek.videoInline] || ch.mf || ch.ff || ch.bf || null;
+    const ytObj = ch[ek.ytParams] || ch.od || ch.ad || ch.Zc || null;
+    const imgUrlAlt = ch[ek.imageUrlAlt] || ch.af || ch.Ue || null;
 
     const driveId = driveObj?.id ? String(driveObj.id) : '';
     const cached = driveId ? driveMetaCache.get(driveId) : null;
@@ -14982,30 +15461,32 @@
       ensureDriveMeta(driveId);
     }
 
-    const rawMime = cached?.mimeType || driveObj?.mimeType || fileInl?.mimeType || imgInl?.mimeType || imgUrlAlt?.mimeType || audInl?.mimeType || vidInl?.mimeType || (typeof ch.qd === 'string' && ch.qd.startsWith('data:') ? ch.qd.slice(5, 96).split(';')[0] : '') || '';
+    const chunkDataUrl = ch[ek.dataUrl] || ch.ud || ch.qd || ch.zd || '';
+    const rawMime = cached?.mimeType || driveObj?.mimeType || fileInl?.mimeType || imgInl?.mimeType || imgUrlAlt?.mimeType || audInl?.mimeType || vidInl?.mimeType || (typeof chunkDataUrl === 'string' && chunkDataUrl.startsWith('data:') ? chunkDataUrl.slice(5, 96).split(';')[0] : '') || '';
     const mimeType = (rawMime === 'application/octet-stream' && cached?.mimeType) ? cached.mimeType : rawMime;
     const rawThumb = cached?.thumbnailLink || driveObj?.thumbnailLink || '';
     let thumbnailLink = rawThumb ? String(rawThumb).replace(/=s220$/, '') : '';
-    const dataUrl = imgInl?.url || fileInl?.url || audInl?.url || vidInl?.url || (typeof ch.qd === 'string' && ch.qd.startsWith('data:') ? ch.qd : '') || ch.zd || '';
-    const base64 = fileInl?.rc || fileInl?.qc || imgInl?.rc || imgInl?.qc || audInl?.rc || audInl?.qc || vidInl?.rc || vidInl?.qc || imgUrlAlt?.rc || '';
+    const dataUrl = imgInl?.url || fileInl?.url || audInl?.url || vidInl?.url || (typeof chunkDataUrl === 'string' && chunkDataUrl.startsWith('data:') ? chunkDataUrl : '') || '';
+    const base64 = readInlineB64(fileInl) || readInlineB64(imgInl) || readInlineB64(audInl) || readInlineB64(vidInl) || readInlineB64(imgUrlAlt) || '';
 
-    if ((ch.yb === 'audio' || ch.yb === 'video') && driveId && !dataUrl && !base64 && !driveMediaUrlCache.has(driveId)) {
+    if ((chType === 'audio' || chType === 'video') && driveId && !dataUrl && !base64 && !driveMediaUrlCache.has(driveId)) {
       ensureDriveMediaUrl(driveId);
     }
     const driveMediaUrl = (driveId && driveMediaUrlCache.get(driveId)) || '';
 
-    const sampleVidRaw = vidInl?.videoUrl || vidInl?.url || vidInl?.Nk || vidInl?.Pk || '';
+    const sampleVidRaw = vidInl?.videoUrl || vidInl?.url || vidInl?.[ek.videoSample] || vidInl?.Qk || vidInl?.Nk || vidInl?.Pk || '';
     const youtubeId = ytObj?.videoId || extractYouTubeVideoId(typeof sampleVidRaw === 'string' ? sampleVidRaw : '');
-    const startTimeSec = ytObj?.Pj ?? ytObj?.Nj;
-    const endTimeSec = ytObj?.Gk ?? ytObj?.Ek;
+    const startTimeSec = ytObj?.[ek.ytStart] ?? ytObj?.Pj ?? ytObj?.Nj;
+    const endTimeSec = ytObj?.[ek.ytEnd] ?? ytObj?.Ik ?? ytObj?.Gk ?? ytObj?.Ek;
     const youtubeEmbedUrl = youtubeId ? buildYouTubeEmbedUrl(youtubeId, startTimeSec, endTimeSec) : '';
     const youtubeThumbUrl = youtubeId ? buildYouTubeThumbUrl(youtubeId) : '';
     const mediaProcessing = ytObj?.mediaProcessing;
-    const acState = typeof ch.Ac === 'number' ? ch.Ac : undefined;
+    const acState = getChunkStatus(ch);
 
-    const fallbackYtName = youtubeId ? `YouTube (${youtubeId})` : (ch.yb === 'youtube' ? 'YouTube Video' : '');
-    const name = ytObj?.displayName || cached?.name || driveObj?.name || fileInl?.name || imgInl?.name || imgUrlAlt?.Sm || imgUrlAlt?.name || vidInl?.name || audInl?.name || fallbackYtName || (mimeType && mimeType !== 'application/octet-stream' ? mimeType.split('/').pop().toUpperCase() + ' file' : '') || (driveId ? 'Drive file' : (ch.yb || 'Attachment'));
-    const isPdf = (ch.yb === 'file' || !ch.yb) && (mimeType.toLowerCase() === 'application/pdf' || /\.pdf$/i.test(name));
+    const fallbackYtName = youtubeId ? `YouTube (${youtubeId})` : (chType === 'youtube' ? 'YouTube Video' : '');
+    const altName = imgUrlAlt?.[ek.imageAltName] || imgUrlAlt?.Ym || imgUrlAlt?.Sm || imgUrlAlt?.name;
+    const name = ytObj?.displayName || cached?.name || driveObj?.name || fileInl?.name || imgInl?.name || altName || vidInl?.name || audInl?.name || fallbackYtName || (mimeType && mimeType !== 'application/octet-stream' ? mimeType.split('/').pop().toUpperCase() + ' file' : '') || (driveId ? 'Drive file' : (chType || 'Attachment'));
+    const isPdf = (chType === 'file' || !chType) && (mimeType.toLowerCase() === 'application/pdf' || /\.pdf$/i.test(name));
     if (!thumbnailLink && isPdf) {
       const pdfKey = driveId
         ? ((cached && !cached.thumbnailLink && !cached.failed) ? `drive:${driveId}` : '')
@@ -15018,10 +15499,10 @@
         }
       }
     }
-    const needMediaBlob = (ch.yb === 'audio' || ch.yb === 'video') && !dataUrl && !base64 && !youtubeEmbedUrl && !!driveId && !driveMediaUrlCache.has(driveId);
+    const needMediaBlob = (chType === 'audio' || chType === 'video') && !dataUrl && !base64 && !youtubeEmbedUrl && !!driveId && !driveMediaUrlCache.has(driveId);
     const loading = !!(driveId && (!cached?.name && !driveObj?.name && !cached?.failed && !dataUrl && !base64 || needMediaBlob));
     let previewText = null;
-    if ((ch.yb === 'file' || !ch.yb) && isTextMimeOrExt(name, mimeType)) {
+    if ((chType === 'file' || !chType) && isTextMimeOrExt(name, mimeType)) {
       if (driveId) {
         if (driveTextCache.has(driveId)) {
           previewText = extractFilePreviewLines(driveTextCache.get(driveId) || '');
@@ -15035,8 +15516,8 @@
     }
 
     return {
-      yb: ch.yb || 'file',
-      label: (ch.yb || 'file').toUpperCase(),
+      yb: chType || 'file',
+      label: (chType || 'file').toUpperCase(),
       name,
       mimeType,
       tokenCount: ch.tokenCount || 0,
@@ -15046,7 +15527,9 @@
       previewText,
       dataUrl,
       base64,
-      blobUrl: audInl?.blobUrl || '',
+      blobUrl: audInl?.blobUrl || ((chType === 'image' || chType === 'audio' || chType === 'video') && (base64 || dataUrl)
+        ? getCachedInlineBlobUrl(`${ch.id || name}:${(base64 || dataUrl).length}:${(base64 || dataUrl).slice(-32)}`, dataUrl, base64, mimeType)
+        : ''),
       audioTitle: ch.aisAudioLabel || audInl?.audioTitle || '',
       loading,
       youtubeId,
@@ -15068,7 +15551,7 @@
   function computeScrollbarLabel(chunks) {
     let txt = '';
     for (const g of chunks) {
-      if (g.yb === 'text' && g.text) { txt = g.text; break; }
+      if (getChunkType(g) === 'text' && g.text) { txt = g.text; break; }
     }
     if (txt) return txt.length > 39 ? txt.substring(0, 39) + '...' : txt;
     return 'User turn';
@@ -15148,10 +15631,11 @@
       }
       if (!isGenMedia) curAnchorTurnId = id;
 
-      if (ch.yb !== 'text') {
+      const chType = getChunkType(ch);
+      if (chType !== 'text') {
         const gd = extractGroundingData(ch.grounding);
         const cits = extractCitationsList(ch.citations);
-        if (ch.yb === 'code_execution') {
+        if (chType === 'code_execution') {
           const ceData = extractCodeExecutionData(ch);
           rawTurns.push({
             turnId: id,
@@ -15169,7 +15653,7 @@
           });
           continue;
         }
-        if (ch.yb === 'function_call') {
+        if (chType === 'function_call') {
           const fnData = extractFunctionCallData(ch);
           rawTurns.push({
             turnId: id,
@@ -15187,10 +15671,10 @@
           });
           continue;
         }
-        if (ch.yb === 'tool_activity') {
+        if (chType === 'tool_activity') {
           const taData = extractToolActivityData(ch);
           const prevCh = i > 0 ? entities.get(ids[i - 1]) : null;
-          const isFirstActivityPanel = i === 0 || !(prevCh?.thought || prevCh?.yb === 'tool_activity');
+          const isFirstActivityPanel = i === 0 || !(prevCh?.thought || getChunkType(prevCh) === 'tool_activity');
           rawTurns.push({
             turnId: id,
             role: ch.role || 'model',
@@ -15210,8 +15694,8 @@
         }
         const att = describeAttachment(ch);
         if (att) {
-          const isGenImg = ch.yb === 'image' && !!(ch.aisGeneratedImage || ch.aisGeneratedBg);
-          const isGenAud = ch.yb === 'audio' && !!ch.aisGeneratedAudio;
+          const isGenImg = chType === 'image' && !!(ch.aisGeneratedImage || ch.aisGeneratedBg);
+          const isGenAud = chType === 'audio' && !!ch.aisGeneratedAudio;
           const roleVal = ch.role || 'user';
           const prevTurn = rawTurns.length > 0 ? rawTurns[rawTurns.length - 1] : null;
           if (isGenImg && prevTurn && prevTurn.role === roleVal && prevTurn._isGenImgGroup) {
@@ -15260,7 +15744,7 @@
             rawTurns.push({
               turnId: id,
               role: roleVal,
-              chunkType: ch.yb || 'file',
+              chunkType: chType || 'file',
               isThought: false,
               isFileTurn: true,
               text: '',
@@ -15300,8 +15784,8 @@
         errorMessage = '';
       }
       const statusOkForChunk = (convStatus !== 'error' && convStatus !== 'cancel') || (!!runningSigVal && i > lastUserIdx);
-      const isStreaming = !errorMessage && !promptFeedback && !ch.vo && statusOkForChunk
-        && (id === streamingId || (isRunning && (!!ch.Qj || !!ch.Oj || (role === 'model' && i > lastUserIdx && !hasLaterOutput))));
+      const isStreaming = !errorMessage && !promptFeedback && !findChunkQo(ch) && statusOkForChunk
+        && (id === streamingId || (isRunning && (!!ch.Qj || !!ch.Oj || !!ch.incomplete || (role === 'model' && i > lastUserIdx && !hasLaterOutput))));
       if (role === 'model' && i > lastUserIdx && ((ch.text || '').trim().length > 0 || errorMessage || promptFeedback)) {
         userPendingSendUntilTs = 0;
       }
@@ -15330,7 +15814,7 @@
         continue;
       }
 
-      const edited = !!(ch.CC || ch.vC);
+      const edited = isChunkEdited(ch);
       if (edited) editedTurnsSet.add(id);
 
       const vf = (role === 'user' && !ch.thought) ? parseVFileChunkText(ch.text || '') : null;
@@ -15659,7 +16143,7 @@
     const oldChunk = info.entities.get(turnId);
     if (!oldChunk) return;
     const ek = services.entityKeys;
-    const fnKey = oldChunk[ek.fnCall] ? ek.fnCall : (oldChunk.Vj ? 'Vj' : (oldChunk.Wj ? 'Wj' : ek.fnCall));
+    const fnKey = oldChunk[ek.fnCall] ? ek.fnCall : (oldChunk.bk ? 'bk' : (oldChunk.Vj ? 'Vj' : (oldChunk.Wj ? 'Wj' : ek.fnCall)));
     const prevFnObj = oldChunk[fnKey] || extractFunctionCallData(oldChunk) || {};
     const nextVal = String(responseText ?? '');
     fnCallDrafts.delete(turnId);
@@ -15672,7 +16156,7 @@
         functionCall: prevFnObj.functionCall || { name: prevFnObj.name || 'function_call', id: prevFnObj.id || '', args: prevFnObj.args || {} },
         response: nextVal,
       });
-      nextMap.set(turnId, Object.assign({}, oldChunk, { [fnKey]: nextFn, vC: true, CC: true }));
+      nextMap.set(turnId, Object.assign({}, oldChunk, { [fnKey]: nextFn, [getChunkEditedKey()]: true, uD: true, vC: true, CC: true }));
       services.entitiesSig.set(nextMap);
     }
     domCache.delete(turnId);
@@ -15707,7 +16191,7 @@
     const oldChunk = info.entities.get(turnId);
     if (!oldChunk) return;
 
-    if (oldChunk.yb === 'function_call') {
+    if (getChunkType(oldChunk) === 'function_call') {
       commitFunctionCallResponse(turnId, newText, false);
       return;
     }
@@ -15724,8 +16208,12 @@
       const instantTokens = newText === '' ? 0 : estimateVFileTokens(prevVf ? newText : storedText);
       const updatedChunk = Object.assign({}, oldChunk, {
         text: storedText,
+        [getChunkEditedKey()]: true,
+        uD: true,
         vC: true,
         CC: true,
+        [getChunkStatusKey()]: 1,
+        Ec: 1,
         Ac: 1,
         tokenCount: instantTokens,
       });
@@ -15842,6 +16330,27 @@
       }
       if (foundModel) {
         targetModelId = foundModel;
+      } else if (runCtrl && services.rerunSliceFn) {
+        const newModelId = `ais-rr-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        const nextMap = new Map(entities);
+        nextMap.set(newModelId, { id: newModelId, [getChunkTypeKey()]: 'text', Oj: true, Qj: true, role: 'model', text: '', thought: false, timestamp: Date.now(), tokenCount: 0, [getChunkStatusKey()]: 1, Ec: 1, Ac: 1 });
+        const nextIds = [...ids.slice(0, uIdx + 1), newModelId, ...ids.slice(uIdx + 1)];
+        if (statusSig && (statusSig() === 'error' || statusSig() === 'cancel')) {
+          try { statusSig.set('not_started'); } catch (_) {}
+        }
+        try { services.chatErrorSig?.set?.(undefined); } catch (_) {}
+        try { (emSig || conv.EM)?.set?.(undefined); } catch (_) {}
+        if (streamSig) streamSig.set(newModelId);
+        try { (kxSig || conv.Zx || conv.Kx)?.set?.(newModelId); } catch (_) {}
+        services.entitiesSig.set(nextMap);
+        idsSig.set(nextIds);
+        const fcArr = services.fcSig?.() || [];
+        const convIdx = Math.max(0, fcArr.indexOf(conv));
+        pinnedToBottom = isTailRerun;
+        scheduleSync(true);
+        const sliceFn = (services.rerunSliceKey && window.default_MakerSuite?.[services.rerunSliceKey]) || services.rerunSliceFn;
+        sliceFn(runCtrl, convIdx);
+        return;
       } else if (runCtrl && sendFn) {
         if (statusSig && (statusSig() === 'error' || statusSig() === 'cancel')) {
           try { statusSig.set('not_started'); } catch (_) {}
@@ -15854,6 +16363,44 @@
         sendFn.call(runCtrl, { Cc: conv, zc: conv });
         return;
       }
+    }
+
+    let idx = ids.indexOf(targetModelId);
+    if (idx === -1) return;
+    while (idx > 0 && entities.get(ids[idx - 1])?.thought) idx--;
+    const resetId = ids[idx] || targetModelId;
+
+    if (runCtrl && services.rerunSliceFn) {
+      const nextMap = new Map(entities);
+      nextMap.set(resetId, { id: resetId, [getChunkTypeKey()]: 'text', Oj: true, Qj: true, role: 'model', text: '', thought: false, timestamp: Date.now(), tokenCount: 0, [getChunkStatusKey()]: 1, Ec: 1, Ac: 1 });
+      const removedIds = new Set();
+      for (let k = idx + 1; k < ids.length; k++) {
+        const ch = nextMap.get(ids[k]);
+        if (ch?.role === 'user') break;
+        nextMap.delete(ids[k]);
+        removedIds.add(ids[k]);
+        turnRunMetrics.delete(ids[k]);
+        domCache.delete(ids[k]);
+      }
+      turnRunMetrics.delete(resetId);
+      domCache.delete(resetId);
+      if (statusSig && (statusSig() === 'error' || statusSig() === 'cancel')) {
+        try { statusSig.set('not_started'); } catch (_) {}
+      }
+      try { services.chatErrorSig?.set?.(undefined); } catch (_) {}
+      try { (emSig || conv.EM)?.set?.(undefined); } catch (_) {}
+      if (streamSig) streamSig.set(resetId);
+      try { (kxSig || conv.Zx || conv.Kx)?.set?.(resetId); } catch (_) {}
+      services.entitiesSig.set(nextMap);
+      try { if (typeof services.chatState?.F === 'function' && typeof services.chatState.F() === 'number') services.chatState.F.set(Date.now()); } catch (_) {}
+      idsSig.set(ids.filter((x) => !removedIds.has(x)));
+      const fcArr = services.fcSig?.() || [];
+      const convIdx = Math.max(0, fcArr.indexOf(conv));
+      pinnedToBottom = isTailRerun;
+      scheduleSync(true);
+      const sliceFn = (services.rerunSliceKey && window.default_MakerSuite?.[services.rerunSliceKey]) || services.rerunSliceFn;
+      sliceFn(runCtrl, convIdx);
+      return;
     }
 
     if (services.rerunFn && runCtrl) {
@@ -15872,44 +16419,6 @@
       pinnedToBottom = isTailRerun;
       scheduleSync(true);
       services.rerunFn(runCtrl, { Cc: conv, zc: conv, id: targetModelId });
-      return;
-    }
-
-    let idx = ids.indexOf(targetModelId);
-    if (idx === -1) return;
-    while (idx > 0 && entities.get(ids[idx - 1])?.thought) idx--;
-    const resetId = ids[idx] || targetModelId;
-
-    if (runCtrl && services.rerunSliceFn) {
-      const nextMap = new Map(entities);
-      nextMap.set(resetId, { id: resetId, yb: 'text', Oj: true, Qj: true, role: 'model', text: '', thought: false, timestamp: Date.now(), tokenCount: 0, Ac: 1 });
-      const removedIds = new Set();
-      for (let k = idx + 1; k < ids.length; k++) {
-        const ch = nextMap.get(ids[k]);
-        if (ch?.role === 'user') break;
-        nextMap.delete(ids[k]);
-        removedIds.add(ids[k]);
-        turnRunMetrics.delete(ids[k]);
-        domCache.delete(ids[k]);
-      }
-      turnRunMetrics.delete(resetId);
-      domCache.delete(resetId);
-      if (statusSig && (statusSig() === 'error' || statusSig() === 'cancel')) {
-        try { statusSig.set('not_started'); } catch (_) {}
-      }
-      try { services.chatErrorSig?.set?.(undefined); } catch (_) {}
-      try { (emSig || conv.EM)?.set?.(undefined); } catch (_) {}
-      if (streamSig) streamSig.set(resetId);
-      try { (kxSig || conv.Kx)?.set?.(resetId); } catch (_) {}
-      services.entitiesSig.set(nextMap);
-      try { services.chatState?.F?.set?.(Date.now()); } catch (_) {}
-      idsSig.set(ids.filter((x) => !removedIds.has(x)));
-      const fcArr = services.fcSig?.() || [];
-      const convIdx = Math.max(0, fcArr.indexOf(conv));
-      pinnedToBottom = isTailRerun;
-      scheduleSync(true);
-      const sliceFn = (services.rerunSliceKey && window.default_MakerSuite?.[services.rerunSliceKey]) || services.rerunSliceFn;
-      sliceFn(runCtrl, convIdx);
       return;
     }
 
@@ -16651,6 +17160,7 @@
     }
 
     const toAppend = [];
+    let hasUnmeasuredAppend = false;
     let anyMegaChanged = false;
     for (const key of neededKeys) {
       const idx = itemIndexByKey.get(key);
@@ -16693,6 +17203,7 @@
         if (slot.megaCtrl) {
           slot.megaCtrl.update(scrollTop, viewportH, it.offset, extraUp, extraDown);
         }
+        if (!it.measured) hasUnmeasuredAppend = true;
         mountedSlots.set(key, slot);
         toAppend.push(slot.el);
         ro.observe(slot.el);
@@ -16705,7 +17216,7 @@
       trackEl.appendChild(frag);
     }
 
-    if ((toAppend.length > 0 || anyMegaChanged) && !skipSyncMeasure) {
+    if ((hasUnmeasuredAppend || anyMegaChanged) && !skipSyncMeasure) {
       const measured = reconcileMountedSlotHeights(scrollTop, viewportH, true);
       if (measured && preScrollTop === null) {
         const effScrollH = Math.max(totalTrackHeight, scrollerEl.scrollHeight || 0);
@@ -16790,9 +17301,13 @@
     if (idx === undefined || !virtualItems[idx]) return;
     navCurrentIdx = idx;
     pinnedToBottom = false;
-    scrollerEl.scrollTop = Math.max(0, virtualItems[idx].offset - 10);
-    renderVirtualWindow();
-    updateScrollbarLayout(true);
+    const targetTop = Math.max(0, virtualItems[idx].offset - 10);
+    const vh = cachedViewportH || scrollerEl.clientHeight || 770;
+    markProgrammaticScroll();
+    scrollerEl.scrollTop = targetTop;
+    prevScrollerTop = targetTop;
+    renderVirtualWindow(targetTop, vh);
+    updateScrollbarLayout(true, targetTop, Math.max(totalTrackHeight + cachedExtraBelowTrack, 1), vh);
     if (withHighlight) {
       scrollerEl.querySelectorAll('ms-chat-turn.ais-nav-highlight').forEach((el) => el.classList.remove('ais-nav-highlight'));
       const slot = mountedSlots.get(turnKey);
@@ -17744,13 +18259,13 @@
       }
 
       if (vel > 20) {
-        fastExtraDown = Math.min(2800, Math.round(vel * 3));
+        fastExtraDown = Math.min(380, Math.round(vel * 0.9));
         fastExtraUp = 0;
-        fastLookaheadUntilTs = now + 180;
+        fastLookaheadUntilTs = now + 140;
       } else if (vel < -20) {
-        fastExtraUp = Math.min(2800, Math.round(-vel * 3));
+        fastExtraUp = Math.min(380, Math.round(-vel * 0.9));
         fastExtraDown = 0;
-        fastLookaheadUntilTs = now + 180;
+        fastLookaheadUntilTs = now + 140;
       } else if (now >= fastLookaheadUntilTs) {
         fastExtraUp = 0;
         fastExtraDown = 0;
@@ -20283,12 +20798,15 @@
   function wrapPromptBoxInstance(inst) {
     if (!inst || typeof inst !== 'object') return;
     services.promptBoxInst = inst;
-    const qkKey = services.promptBoxQkKey || 'QK';
+    if (!services.isRunningSig && typeof inst.isRunning === 'function') {
+      services.isRunningSig = inst.isRunning;
+    }
+    const qkKey = services.promptBoxQkKey || 'eO';
     const origQk = inst[qkKey];
     if (typeof origQk === 'function' && !origQk.__aisVfileWrapped) {
       const wrappedQk = function () {
         const hasPayload = pendingVirtualFiles.length > 0 || (getComposerValue().length > 0);
-        if (hasPayload && !inst.disabled?.() && !inst.bKb?.() && !inst.Xg?.()?.cea) {
+        if (hasPayload && !inst.disabled?.() && !inst.isRunning?.() && !inst.bKb?.() && !inst.dSb?.() && !inst.OIb?.() && !inst.Xg?.()?.cea && !inst.Yg?.()?.gka) {
           return false;
         }
         return origQk.apply(this, arguments);
@@ -20464,7 +20982,7 @@
 
   function getNativeComposerAttachmentIds() {
     const svc = services.inlinePromptSvc;
-    const mSig = svc?.[services.inlineMapProp || 'F'];
+    const mSig = svc?.[services.inlineMapProp || 'H'] || svc?.F;
     const mapObj = typeof mSig === 'function' ? mSig() : null;
     return mapObj && typeof mapObj === 'object' ? Object.keys(mapObj) : [];
   }
@@ -20478,10 +20996,12 @@
   function clearAllComposerAttachments() {
     pendingVirtualFiles.length = 0;
     const svc = services.inlinePromptSvc;
-    const mSig = svc?.[services.inlineMapProp || 'F'];
-    if (svc && typeof svc.wo === 'function') {
+    const mSig = svc?.[services.inlineMapProp || 'H'] || svc?.F;
+    const rmKey = services.inlineRemoveMethod || 'Fo';
+    const rmFn = svc && (typeof svc[rmKey] === 'function' ? svc[rmKey] : (typeof svc.wo === 'function' ? svc.wo : null));
+    if (svc && rmFn) {
       for (const id of getNativeComposerAttachmentIds()) {
-        try { svc.wo(id); } catch (_) {}
+        try { rmFn.call(svc, id); } catch (_) {}
       }
     } else if (mSig && typeof mSig.set === 'function') {
       try { mSig.set({}); } catch (_) {}
@@ -20678,13 +21198,13 @@
 
   function refreshExactVFileTokens(vf) {
     if (!vf || !vf.text || vf.text.length > 3800000) return Promise.resolve(null);
-    const svc = services.inlinePromptSvc;
     const fn = services.countTokensFn;
-    const model = svc?.jb?.I?.()?.[0];
-    const settings = svc?.jb?.A?.()?.[0];
-    if ((!svc?.na && !services.chatCtrl) || typeof fn !== 'function' || !model || !settings) return Promise.resolve(null);
+    const caller = getCountTokensCaller();
+    const model = getChatStateModels()?.[0];
+    const settings = getChatStateSettings()?.[0];
+    if (!caller || typeof fn !== 'function' || !model || !settings) return Promise.resolve(null);
     const snapshotLen = vf.text.length;
-    return Promise.resolve(fn(svc?.na || services.chatCtrl, { id: vf.id, yb: 'text', role: 'user', text: vf.text }, model, settings))
+    return Promise.resolve(fn(caller, { id: vf.id, [getChunkTypeKey()]: 'text', role: 'user', text: vf.text }, model, settings))
       .then((exactTok) => {
         const n = Number(exactTok);
         if (Number.isFinite(n) && n > 0 && vf.text.length === snapshotLen && pendingVirtualFiles.includes(vf)) {
@@ -20766,12 +21286,12 @@
     const vfiles = pendingVirtualFiles.splice(0, pendingVirtualFiles.length);
     syncComposerVFileUi();
 
-    const st = ctx?.A || services.chatState;
+    const st = findCtrlStateHolder(ctx) || services.chatState;
     const entSig = st?.entities || services.entitiesSig;
-    const fcSigFn = st?.fc || services.fcSig;
+    const fcSigFn = findConversationsSig(st) || services.fcSig;
     const conv = Array.isArray(fcSigFn?.()) ? fcSigFn()[0] : null;
     const meta = (conv && entSig) ? resolveConvSignals(conv, entSig()) : null;
-    const idsSig = meta?.idsSig || conv?.Ad;
+    const idsSig = meta?.idsSig || conv?.Id || conv?.Ad;
     const prevIds = new Set(Array.isArray(idsSig?.()) ? idsSig() : []);
 
     const res = origSubmitFn.apply(thisArg, args);
@@ -20790,11 +21310,13 @@
           const vfId = `ais-vf-${baseTs}-${i}-${Math.random().toString(36).slice(2, 7)}`;
           entities.set(vfId, {
             id: vfId,
-            yb: 'text',
+            [getChunkTypeKey()]: 'text',
             role: 'user',
             text: buildVFileChunkText(vf.name, vf.mimeType, vf.text),
             timestamp: baseTs + i,
             tokenCount: vf.tokenCount || estimateVFileTokens(vf.text),
+            [getChunkStatusKey()]: 1,
+            Ec: 1,
             Ac: 1,
           });
           vfIds.push(vfId);
@@ -20803,8 +21325,9 @@
         curIds.splice(insertAt, 0, ...vfIds);
         entSig.set(entities);
         idsSig.set(curIds);
-        if (vfIds.length && isSignalFn(conv.Kx) && !conv.Kx()) {
-          conv.Kx.set(vfIds[vfIds.length - 1]);
+        const kx = meta?.kxSig || conv.Zx || conv.Kx;
+        if (vfIds.length && isSignalFn(kx) && !kx()) {
+          kx.set(vfIds[vfIds.length - 1]);
         }
         pinnedToBottom = true;
         scheduleSync(true);
@@ -21457,9 +21980,9 @@
     const conv = Array.isArray(fc) && fc.length ? fc[0] : null;
     if (!conv || !(entities instanceof Map)) return null;
     const meta = resolveConvSignals(conv, entities);
-    const idsSig = meta?.idsSig || (isSignalFn(conv.Ad) ? conv.Ad : null);
+    const idsSig = meta?.idsSig || (isSignalFn(conv.Id) ? conv.Id : (isSignalFn(conv.Ad) ? conv.Ad : null));
     if (!idsSig) return null;
-    return { conv, entities, idsSig, streamSig: meta?.streamSig || conv.Bl || null };
+    return { conv, entities, idsSig, streamSig: meta?.streamSig || conv.Fl || conv.Bl || null, kxSig: meta?.kxSig || conv.Zx || conv.Kx || null };
   }
 
   function getSystemInstText(conv) {
@@ -21473,7 +21996,7 @@
 
   function getChatTitleText(conv) {
     try {
-      const t = services.promptMeta?.sa?.() || services.promptMeta?.title?.() || conv?.title?.();
+      const t = services.promptMeta?.title?.() || services.promptMeta?.za?.() || services.promptMeta?.sa?.() || conv?.title?.();
       if (typeof t === 'string' && t.trim()) return t.trim();
     } catch (_) {}
     const domTitle = document.querySelector('h1.mode-title, ms-prompt-title, .prompt-title')?.textContent?.trim();
@@ -21485,6 +22008,8 @@
     try {
       if (services.setTitleFn && services.promptMeta) {
         services.setTitleFn(services.promptMeta, clean);
+      } else if (typeof services.promptMeta?.za?.set === 'function') {
+        services.promptMeta.za.set(clean);
       } else if (typeof services.promptMeta?.sa?.set === 'function') {
         services.promptMeta.sa.set(clean);
       }
@@ -21640,7 +22165,7 @@
 
     for (let i = 0; i < ids.length; i++) {
       const ch = entities.get(ids[i]);
-      if (!ch || ch.thought || ch.yb === 'text') continue;
+      if (!ch || ch.thought || getChunkType(ch) === 'text') continue;
       const att = describeAttachment(ch);
       if (att?.driveId && !seen.has(att.driveId)) {
         seen.add(att.driveId);
@@ -21653,7 +22178,7 @@
       const textTargets = [];
       for (let i = 0; i < ids.length; i++) {
         const ch = entities.get(ids[i]);
-        if (!ch || ch.thought || ch.yb === 'text') continue;
+        if (!ch || ch.thought || getChunkType(ch) === 'text') continue;
         const att = describeAttachment(ch);
         if (att?.driveId && !driveTextCache.has(att.driveId) && isEmbeddableTextAttachment(att) && !textTargets.includes(att.driveId)) {
           textTargets.push(att.driveId);
@@ -21702,8 +22227,9 @@
       if (!ch || ch.thought) continue;
       const role = ch.role === 'model' ? 'model' : 'user';
       const label = role === 'model' ? 'Assistant' : 'User';
+      const chType = getChunkType(ch);
 
-      if (ch.yb !== 'text') {
+      if (chType !== 'text') {
         const att = describeAttachment(ch);
         let embedded = null;
         let embeddedFromDrive = false;
@@ -21874,9 +22400,11 @@
       const chunk = {
         id,
         role: t.role,
-        yb: 'text',
+        [getChunkTypeKey()]: 'text',
         timestamp: now + i,
         text: textVal,
+        [getChunkStatusKey()]: 1,
+        Ec: 1,
         Ac: 1,
         tokenCount: t.vfile ? estimateVFileTokens(t.text) : 0,
       };
@@ -21887,7 +22415,7 @@
 
     const nextIds = [...oldIds, ...addedIds];
     try { streamSig?.set?.(undefined); } catch (_) {}
-    try { if (isSignalFn(conv.Kx)) conv.Kx.set(undefined); } catch (_) {}
+    try { const kx = ctx.kxSig || conv.Zx || conv.Kx; if (isSignalFn(kx)) kx.set(undefined); } catch (_) {}
 
     if (mode === 'replace') {
       if (parsed.system !== null && isSignalFn(conv.systemInstructions)) {
@@ -21972,7 +22500,7 @@
         const ch = ctx.entities.get(ids[i]);
         if (!ch || ch.thought) continue;
         exportTurnCount++;
-        if (ch.yb !== 'text') {
+        if (getChunkType(ch) !== 'text') {
           if (describeAttachment(ch)?.driveId) driveFileCount++;
           else localFileCount++;
         } else if (ch.role === 'user' && parseVFileChunkText(String(ch.text || ''))) {
@@ -22399,7 +22927,7 @@
       let text = '';
       let vfile = null;
 
-      if (ch.yb !== 'text') {
+      if (getChunkType(ch) !== 'text') {
         const att = describeAttachment(ch);
         let embedded = null;
         if (att) {
@@ -22855,7 +23383,7 @@
     let changed = false;
     let alreadyHigh = false;
     try {
-      const settingsList = services.inlinePromptSvc?.jb?.A?.();
+      const settingsList = getChatStateSettings();
       if (Array.isArray(settingsList) && settingsList.length) {
         for (const stSet of settingsList) {
           if (stSet && typeof stSet.mediaResolution === 'function' && typeof stSet.mediaResolution.set === 'function') {
@@ -22931,14 +23459,13 @@
   function findInlineToEntityConverter() {
     const ns = window.default_MakerSuite;
     if (!ns || typeof ns !== 'object') return null;
-    if (typeof ns.cq === 'function' && String(ns.cq).includes('sHa(')) return ns.cq;
     for (const k of Object.keys(ns)) {
       let v;
       try { v = ns[k]; } catch (_) { continue; }
       if (typeof v !== 'function') continue;
       let s = '';
       try { s = Function.prototype.toString.call(v); } catch (_) { continue; }
-      if (s.length < 700 && s.includes('mode:"edit"') && s.includes('sHa(')) return v;
+      if (s.length < 900 && s.includes('mode:"edit"') && s.includes('frames:[]') && s.includes('tokenCount:')) return v;
     }
     return null;
   }
@@ -22970,11 +23497,11 @@
       const elapsed = Date.now() - startMs;
       const allFullyReady = addedIds.every((id) => {
         const v = curMap[id];
-        return v && v.status !== 'PREPARING' && (v.Ac === 1 || (Number(v.tokenCount) > 0 && !!v.pb));
+        return v && v.status !== 'PREPARING' && (getChunkStatus(v) === 1 || (Number(v.tokenCount) > 0 && !!(v.wb || v.pb)));
       });
       if (allFullyReady) break;
 
-      const hasDriveOrInline = addedIds.every((id) => curMap[id] && curMap[id].status !== 'PREPARING' && (!!curMap[id].pb || !!curMap[id].Wc));
+      const hasDriveOrInline = addedIds.every((id) => curMap[id] && curMap[id].status !== 'PREPARING' && (!!(curMap[id].wb || curMap[id].pb) || !!(curMap[id].bd || curMap[id].Wc)));
       if (hasDriveOrInline && elapsed >= 10000) break;
 
       if (elapsed > 2200) onProgress?.('Finalizing PDF…');
@@ -22994,27 +23521,28 @@
       const rawId = addedIds[i];
       const v = curMap[rawId];
       if (!v) continue;
+      const ekPdf = services.entityKeys;
       const chunk = cqFn
         ? Object.assign({}, cqFn(v))
         : {
-            yb: 'file',
-            id: v.Ic || rawId,
+            [getChunkTypeKey()]: 'file',
+            id: v.Lc || v.Ic || rawId,
             role: 'user',
             timestamp: baseTs + i,
-            pb: v.pb,
+            [ekPdf.drive]: v.wb || v.pb,
             duration: v.duration,
-            CC: false,
+            [getChunkEditedKey()]: false,
             frames: [],
-            Ue: v.Ue,
-            bf: v.bf,
-            Qd: v.Wc,
+            [ekPdf.imageUrlAlt]: v.af || v.Ue,
+            [ekPdf.videoInline]: v.mf || v.bf,
+            [ekPdf.fileInline]: v.bd || v.Wc,
             tokenCount: Number(v.tokenCount) || 0,
-            Ac: typeof v.Ac === 'number' ? v.Ac : 1,
-            Zc: v.Zc,
-            qd: v.qd,
+            [getChunkStatusKey()]: getChunkStatus(v) ?? 1,
+            [ekPdf.ytParams]: v.od || v.Zc,
+            [ekPdf.dataUrl]: v.ud || v.qd,
           };
       delete chunk.mode;
-      chunk.id = chunk.id || v.Ic || rawId;
+      chunk.id = chunk.id || v.Lc || v.Ic || rawId;
       chunk.role = 'user';
       chunk.timestamp = baseTs + i;
       nextMap.set(chunk.id, chunk);
@@ -23023,9 +23551,11 @@
 
     if (!promotedIds.length) return { mode: 'composer', count: 1 };
 
+    const rmKeyPdf = services.inlineRemoveMethod || 'Fo';
+    const rmFnPdf = typeof svc?.[rmKeyPdf] === 'function' ? svc[rmKeyPdf] : (typeof svc?.wo === 'function' ? svc.wo : null);
     for (const rawId of addedIds) {
       try {
-        if (typeof svc.wo === 'function') svc.wo(rawId);
+        if (rmFnPdf) rmFnPdf.call(svc, rawId);
         else if (typeof mSig.set === 'function') {
           const copy = Object.assign({}, mSig() || {});
           delete copy[rawId];
@@ -23035,7 +23565,7 @@
     }
 
     const conv = convInfo.conv;
-    try { if (isSignalFn(conv?.Kx)) conv.Kx.set(undefined); } catch (_) {}
+    try { const kx = convInfo.kxSig || conv?.Zx || conv?.Kx; if (isSignalFn(kx)) kx.set(undefined); } catch (_) {}
     entitiesSig.set(nextMap);
     idsSig.set([...(idsSig() || []), ...promotedIds]);
 
@@ -23045,7 +23575,7 @@
     // Ensure tokenCount & ready state are resolved for newly promoted turns without burning an LLM run
     for (const cid of promotedIds) {
       const ch = nextMap.get(cid);
-      if (ch && (!ch.tokenCount || ch.Ac !== 1)) {
+      if (ch && (!ch.tokenCount || getChunkStatus(ch) !== 1)) {
         recalcTurnTokensViaApi(cid).catch(() => {});
       }
     }
@@ -24031,7 +24561,7 @@ RULES:
     for (let i = ids.length - 1; i > lastUserIdx; i--) {
       const id = ids[i];
       const ch = entities.get(id);
-      if (!ch || ch.role !== 'model' || ch.thought || ch.yb !== 'text') continue;
+      if (!ch || ch.role !== 'model' || ch.thought || getChunkType(ch) !== 'text') continue;
       if (ch.errorMessage) continue;
       const pf = rescuedNotices.get(id) || extractPromptFeedback(ch);
       if (pf?.isBlockNotice) continue;
@@ -24172,7 +24702,7 @@ RULES:
         if (!services.ttsRpcClient && typeof v.generateContent === 'function' && typeof v.getModel === 'function') {
           services.ttsRpcClient = v;
         }
-        if (!services.ttsWaaSvc && typeof v.getMetadata === 'function' && 'H' in v && typeof v.F === 'boolean') {
+        if (!services.ttsWaaSvc && typeof v.getMetadata === 'function') {
           try { if (String(v.getMetadata).includes('X-Goog-Api-Key')) services.ttsWaaSvc = v; } catch (_) {}
         }
       }
@@ -24203,9 +24733,13 @@ RULES:
         if (typeof fn !== 'function') continue;
         let s = '';
         try { s = Function.prototype.toString.call(fn); } catch (_) { continue; }
-        if (!services.ttsWaaTokenFn && s.includes('.snapshot({') && s.length < 300) services.ttsWaaTokenFn = fn;
-        if (!services.ttsChallengeFn && s.includes('.flatMap(') && s.includes('.join(" ")') && s.length < 220) services.ttsChallengeFn = fn;
-        if (!services.ttsReqCls && fn.prototype && typeof fn.prototype.setModel === 'function' && typeof fn.prototype.setApiKey === 'function' && typeof fn.prototype.ti === 'function') {
+        if (!services.ttsWaaTokenFn && s.includes('.snapshot({') && s.length < 300) {
+          services.ttsWaaTokenFn = fn;
+          const mReady = s.match(/yield\s+a\.(\w+)\s*;/);
+          if (mReady) services.ttsWaaReadyProp = mReady[1];
+        }
+        if (!services.ttsChallengeFn && s.includes('.flatMap(') && s.includes('.join(" ")') && s.length < 260) services.ttsChallengeFn = fn;
+        if (!services.ttsReqCls && fn.prototype && typeof fn.prototype.setModel === 'function' && typeof fn.prototype.setApiKey === 'function' && typeof fn.prototype.getModel === 'function' && typeof fn.prototype.setPrompt !== 'function') {
           services.ttsReqCls = fn;
         }
       }
@@ -24974,7 +25508,7 @@ RULES:
     if (!svcs.client || !svcs.waaSvc || !svcs.reqCls || !svcs.challengeFn || !svcs.waaTokenFn) {
       throw new Error('AI Studio RPC services not ready yet (try reloading or sending 1 message first)');
     }
-    await svcs.waaSvc.H;
+    await (svcs.waaSvc[services.ttsWaaReadyProp || 'J'] || svcs.waaSvc.J || svcs.waaSvc.H);
 
     const modelName = TTS_MODELS.some((m) => m.id === model) ? model : getSelectedTtsModel();
     let reqParts = Array.isArray(parts) && parts.length ? parts : null;
@@ -25479,7 +26013,7 @@ RULES:
     if (!svcs.client || !svcs.waaSvc || !svcs.reqCls || !svcs.challengeFn || !svcs.waaTokenFn) {
       throw new Error('AI Studio RPC services not ready yet (try reloading or sending 1 message first)');
     }
-    await svcs.waaSvc.H;
+    await (svcs.waaSvc[services.ttsWaaReadyProp || 'J'] || svcs.waaSvc.J || svcs.waaSvc.H);
 
     // Internal RPC execution without extra 403 retry to avoid spending extra quota
     const execAttempt = async () => {
@@ -25702,6 +26236,8 @@ RULES:
       hasRpcClient: !!svcs.client,
       hasWaaSvc: !!svcs.waaSvc,
       hasReqCls: !!svcs.reqCls,
+      hasChallengeFn: !!svcs.challengeFn,
+      hasWaaTokenFn: !!svcs.waaTokenFn,
     };
   }
 
@@ -27973,7 +28509,7 @@ STRICT RULES:
       const id = ids[i];
       const ch = entities.get(id);
       if (!ch) continue;
-      if (!ch.aisGeneratedImage && !ch.aisGeneratedBg && !ch.aisGeneratedAudio && !ch.thought && ch.yb === 'text') {
+      if (!ch.aisGeneratedImage && !ch.aisGeneratedBg && !ch.aisGeneratedAudio && !ch.thought && getChunkType(ch) === 'text') {
         const txt = String(ch.text || '').trim();
         if (txt) {
           textTurns.push({ id, role: ch.role || 'user', text: txt });
@@ -28046,9 +28582,12 @@ STRICT RULES:
     const dataUrl = imgResult.dataUrl || `data:${mimeType};base64,${imgResult.base64}`;
     const ext = mimeType.includes('jpeg') || mimeType.includes('jpg') ? 'jpg' : (mimeType.includes('webp') ? 'webp' : 'png');
     const fileName = imgResult.fileName || `${isBg ? 'site_bg' : 'generated'}_${Date.now()}.${ext}`;
-    const imgKey = services.entityKeys?.imageInline || 'Ek';
+    const imgKey = services.entityKeys?.imageInline || 'Tk';
+    const b64Key = services.entityKeys?.b64 || 'uc';
     const inlineObj = {
       mimeType,
+      [b64Key]: imgResult.base64,
+      uc: imgResult.base64,
       qc: imgResult.base64,
       rc: imgResult.base64,
       url: dataUrl,
@@ -28057,13 +28596,15 @@ STRICT RULES:
 
     const chunkEntity = {
       id: newId,
-      yb: 'image',
+      [getChunkTypeKey()]: 'image',
       role: 'user',
       text: '',
       aisGeneratedImage: true,
       aisGeneratedBg: isBg,
       timestamp: Date.now(),
       tokenCount: 258,
+      [getChunkStatusKey()]: 1,
+      Ec: 1,
       Ac: 1,
       [imgKey]: inlineObj,
     };
@@ -28075,7 +28616,7 @@ STRICT RULES:
         insertAt = anchorIdx + 1;
         while (insertAt < nextIds.length) {
           const sib = nextEntities.get(nextIds[insertAt]);
-          if (sib && sib.yb === 'image' && (sib.aisGeneratedImage || sib.aisGeneratedBg)) insertAt++;
+          if (sib && getChunkType(sib) === 'image' && (sib.aisGeneratedImage || sib.aisGeneratedBg)) insertAt++;
           else break;
         }
       }
@@ -28085,8 +28626,9 @@ STRICT RULES:
     nextIds.splice(insertAt, 0, newId);
     entSig.set(nextEntities);
     idsSig.set(nextIds);
-    if (isSignalFn(conv?.Kx) && !conv.Kx()) {
-      conv.Kx.set(newId);
+    const kxImg = info.kxSig || conv?.Zx || conv?.Kx;
+    if (isSignalFn(kxImg) && !kxImg()) {
+      kxImg.set(newId);
     }
     applyDefaultMediaEyeExclusion(newId);
     scheduleSync(true);
@@ -30369,7 +30911,8 @@ STRICT RULES:
     const dimDiv = siteBgLayerEl.lastElementChild;
     if (imgDiv) {
       const blurVal = Math.max(0, Math.min(40, Number(siteBgState.blurPx) || 0));
-      imgDiv.style.backgroundImage = `url("${siteBgState.dataUrl.replace(/"/g, '\\"')}")`;
+      const bgUrl = (siteBgState.dataUrl.startsWith('data:') && getCachedInlineBlobUrl('__ais_site_bg__:' + siteBgState.dataUrl.length + ':' + siteBgState.dataUrl.slice(-32), siteBgState.dataUrl, '', siteBgState.mimeType)) || siteBgState.dataUrl;
+      imgDiv.style.backgroundImage = `url("${bgUrl.replace(/"/g, '\\"')}")`;
       imgDiv.style.filter = blurVal > 0 ? `blur(${blurVal}px)` : 'none';
       imgDiv.classList.toggle('is-blurred', blurVal > 0);
     }
@@ -30498,7 +31041,8 @@ STRICT RULES:
     const nextEntities = new Map(entities);
     const nextIds = [...(idsSig() || [])];
     const newId = `ais-aud-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const audKey = services.entityKeys?.audioInline || 'qk';
+    const audKey = services.entityKeys?.audioInline || 'uk';
+    const b64KeyAud = services.entityKeys?.b64 || 'uc';
     const dataUrl = `data:${mimeType};base64,${b64}`;
     const resolvedBlobUrl = blobUrl || (wavBlob ? URL.createObjectURL(wavBlob) : '');
     const fname = fileName || `voice_${Date.now()}.wav`;
@@ -30514,16 +31058,18 @@ STRICT RULES:
       });
     }
 
-    const inlineObj = { mimeType, qc: b64, rc: b64, url: dataUrl, blobUrl: resolvedBlobUrl, audioTitle, name: fname };
+    const inlineObj = { mimeType, [b64KeyAud]: b64, uc: b64, qc: b64, rc: b64, url: dataUrl, blobUrl: resolvedBlobUrl, audioTitle, name: fname };
     const chunkEntity = {
       id: newId,
-      yb: 'audio',
+      [getChunkTypeKey()]: 'audio',
       role: 'user',
       text: '',
       aisGeneratedAudio: true,
       aisAudioLabel: audioTitle,
       timestamp: Date.now(),
       tokenCount: Math.max(32, Math.round(b64.length / 480)),
+      [getChunkStatusKey()]: 1,
+      Ec: 1,
       Ac: 1,
       [audKey]: inlineObj,
     };
@@ -30535,7 +31081,8 @@ STRICT RULES:
         insertAt = anchorIdx + 1;
         while (insertAt < nextIds.length) {
           const sib = nextEntities.get(nextIds[insertAt]);
-          if (sib && ((sib.yb === 'image' && (sib.aisGeneratedImage || sib.aisGeneratedBg)) || (sib.yb === 'audio' && sib.aisGeneratedAudio))) {
+          const sibT = sib ? getChunkType(sib) : '';
+          if (sib && ((sibT === 'image' && (sib.aisGeneratedImage || sib.aisGeneratedBg)) || (sibT === 'audio' && sib.aisGeneratedAudio))) {
             insertAt++;
           } else {
             break;
@@ -30548,7 +31095,8 @@ STRICT RULES:
     nextIds.splice(insertAt, 0, newId);
     entSig.set(nextEntities);
     idsSig.set(nextIds);
-    if (isSignalFn(conv?.Kx) && !conv.Kx()) conv.Kx.set(newId);
+    const kxAud = info.kxSig || conv?.Zx || conv?.Kx;
+    if (isSignalFn(kxAud) && !kxAud()) kxAud.set(newId);
     applyDefaultMediaEyeExclusion(newId);
     scheduleSync(true);
     scheduleHeaderTokenSync?.(true);
@@ -30789,8 +31337,9 @@ STRICT RULES:
       h ^= txt.charCodeAt(i);
       h = Math.imul(h, 0x01000193);
     }
-    const att = (ch.yb && ch.yb !== 'text') ? (describeAttachment(ch)?.label || ch.yb) : '';
-    return `${ch.role || ''}:${ch.thought ? 1 : 0}:${ch.yb || 'text'}:${txt.length}:${(h >>> 0).toString(36)}${att ? ':' + att.slice(0, 32) : ''}`;
+    const chType = getChunkType(ch);
+    const att = (chType && chType !== 'text') ? (describeAttachment(ch)?.label || chType) : '';
+    return `${ch.role || ''}:${ch.thought ? 1 : 0}:${chType || 'text'}:${txt.length}:${(h >>> 0).toString(36)}${att ? ':' + att.slice(0, 32) : ''}`;
   }
 
   function collectFilterFingerprints() {
@@ -31105,27 +31654,28 @@ STRICT RULES:
   }
 
   function recalcTurnTokensViaApi(turnId, storedText, chunkSnapshot) {
-    const isNonText = chunkSnapshot?.yb && chunkSnapshot.yb !== 'text';
+    const snapType = chunkSnapshot ? getChunkType(chunkSnapshot) : 'text';
+    const isNonText = !!(chunkSnapshot && snapType !== 'text');
     if (!turnId || (!isNonText && (!storedText || !storedText.trim())) || (storedText && storedText.length > 3800000)) {
       return Promise.resolve(null);
     }
     const existing = turnApiRecalcInflight.get(turnId);
     if (existing) return existing;
-    const svc = services.inlinePromptSvc;
     const fn = services.countTokensFn;
-    const model = svc?.jb?.I?.()?.[0];
-    const settings = svc?.jb?.A?.()?.[0];
-    if (!fn || (!svc?.na && !services.chatCtrl) || !model || !settings) return Promise.resolve(null);
+    const caller = getCountTokensCaller();
+    const model = getChatStateModels()?.[0];
+    const settings = getChatStateSettings()?.[0];
+    if (!fn || !caller || !model || !settings) return Promise.resolve(null);
     const tempChunk = chunkSnapshot && isNonText
       ? Object.assign({}, chunkSnapshot, { id: turnId, thought: false })
       : {
           id: turnId,
-          yb: chunkSnapshot?.yb || 'text',
+          [getChunkTypeKey()]: snapType || 'text',
           role: chunkSnapshot?.role || 'user',
           text: storedText,
           thought: false,
         };
-    const p = Promise.resolve(fn(svc?.na || services.chatCtrl, tempChunk, model, settings))
+    const p = Promise.resolve(fn(caller, tempChunk, model, settings))
       .then((exactTok) => {
         const n = Number(exactTok);
         if (Number.isFinite(n) && n >= 0) {
@@ -31135,7 +31685,7 @@ STRICT RULES:
           const cur = info?.entities?.get(turnId);
           if (cur && (isNonText || cur.text === storedText)) {
             const nextMap = new Map(info.entities);
-            nextMap.set(turnId, Object.assign({}, cur, { tokenCount: rounded, Ac: 1 }));
+            nextMap.set(turnId, Object.assign({}, cur, { tokenCount: rounded, [getChunkStatusKey()]: 1, Ec: 1, Ac: 1 }));
             services.entitiesSig?.set?.(nextMap);
           }
           refreshAllContextVisuals();
@@ -31166,12 +31716,12 @@ STRICT RULES:
     if (cached && cached.text === compressedText) return Promise.resolve(cached.tokens);
     const key = `cmp:${turnId}`;
     if (turnApiRecalcInflight.has(key)) return turnApiRecalcInflight.get(key);
-    const svc = services.inlinePromptSvc;
     const fn = services.countTokensFn;
-    const model = svc?.jb?.I?.()?.[0];
-    const settings = svc?.jb?.A?.()?.[0];
-    if (!fn || (!svc?.na && !services.chatCtrl) || !model || !settings) return Promise.resolve(null);
-    const p = Promise.resolve(fn(svc?.na || services.chatCtrl, { id: turnId, yb: 'text', role: ch.role || 'user', text: compressedText, thought: false }, model, settings))
+    const caller = getCountTokensCaller();
+    const model = getChatStateModels()?.[0];
+    const settings = getChatStateSettings()?.[0];
+    if (!fn || !caller || !model || !settings) return Promise.resolve(null);
+    const p = Promise.resolve(fn(caller, { id: turnId, [getChunkTypeKey()]: 'text', role: ch.role || 'user', text: compressedText, thought: false }, model, settings))
       .then((exactTok) => {
         const n = Math.round(Number(exactTok));
         if (Number.isFinite(n) && n > 0) {
@@ -31192,11 +31742,10 @@ STRICT RULES:
       ctxBatchRecalcState.cancelled = true;
       return { ok: false, cancelled: true };
     }
-    const svc = services.inlinePromptSvc;
     const fn = services.countTokensFn;
-    const model = svc?.jb?.I?.()?.[0];
-    const settings = svc?.jb?.A?.()?.[0];
-    const caller = svc?.na || services.chatCtrl;
+    const model = getChatStateModels()?.[0];
+    const settings = getChatStateSettings()?.[0];
+    const caller = getCountTokensCaller();
     const info = getActiveConvInfo();
     const entities = info?.entities;
     const ids = info?.idsSig?.() || [];
@@ -31221,7 +31770,7 @@ STRICT RULES:
       const tid = ids[i];
       const ch = entities.get(tid);
       if (!ch) continue;
-      if (ch.yb === 'text' && (!ch.text || !ch.text.trim())) continue;
+      if (getChunkType(ch) === 'text' && (!ch.text || !ch.text.trim())) continue;
       if (ch.text && ch.text.length > 3800000) continue;
       tasks.push({ kind: 'chunk', tid, ch });
       const blockedSet = getTurnCompressedCodeSet(tid);
@@ -31244,8 +31793,8 @@ STRICT RULES:
       let changed = false;
       for (const [tid, rec] of updates) {
         const cur = nextMap.get(tid);
-        if (cur && (cur.yb !== 'text' || cur.text === rec.text)) {
-          nextMap.set(tid, Object.assign({}, cur, { tokenCount: rec.tokens, Ac: 1 }));
+        if (cur && (getChunkType(cur) !== 'text' || cur.text === rec.text)) {
+          nextMap.set(tid, Object.assign({}, cur, { tokenCount: rec.tokens, [getChunkStatusKey()]: 1, Ec: 1, Ac: 1 }));
           changed = true;
         }
       }
@@ -31257,20 +31806,21 @@ STRICT RULES:
     };
 
     const worker = async () => {
+      const tk = getChunkTypeKey();
       while (!state.cancelled) {
         const idx = nextIdx++;
         if (idx >= tasks.length) break;
         const job = tasks[idx];
         try {
           if (job.kind === 'system') {
-            const n = Math.round(Number(await Promise.resolve(fn(caller, { id: '__ais-sys', yb: 'text', role: 'user', text: job.text, thought: false }, model, settings))));
+            const n = Math.round(Number(await Promise.resolve(fn(caller, { id: '__ais-sys', [tk]: 'text', role: 'user', text: job.text, thought: false }, model, settings))));
             if (Number.isFinite(n) && n >= 0) {
               turnApiExactCache.set('__ais_system__', { text: job.text, tokens: n });
-              try { if (typeof info.conv?.F?.set === 'function') info.conv.F.set(n); } catch (_) {}
+              try { if (typeof info.conv?.F === 'function' && typeof info.conv.F() === 'number' && typeof info.conv.F.set === 'function') info.conv.F.set(n); } catch (_) {}
               state.updated++;
             }
           } else if (job.kind === 'draft') {
-            const n = Math.round(Number(await Promise.resolve(fn(caller, { id: '__ais-draft', yb: 'text', role: 'user', text: job.text, thought: false }, model, settings))));
+            const n = Math.round(Number(await Promise.resolve(fn(caller, { id: '__ais-draft', [tk]: 'text', role: 'user', text: job.text, thought: false }, model, settings))));
             if (Number.isFinite(n) && n > 0) {
               turnApiExactCache.set('__ais_draft__', { text: job.text, tokens: n });
               state.updated++;
@@ -31282,10 +31832,10 @@ STRICT RULES:
             const res = await recalcCompressedTurnViaApi(job.tid);
             if (res) state.updated++;
           } else if (job.kind === 'chunk') {
-            const isNonText = job.ch.yb && job.ch.yb !== 'text';
+            const isNonText = getChunkType(job.ch) !== 'text';
             const tempChunk = isNonText
               ? Object.assign({}, job.ch, { id: job.tid, thought: false })
-              : { id: job.tid, yb: 'text', role: job.ch.role || 'user', text: job.ch.text, thought: false };
+              : { id: job.tid, [tk]: 'text', role: job.ch.role || 'user', text: job.ch.text, thought: false };
             const n = Math.round(Number(await Promise.resolve(fn(caller, tempChunk, model, settings))));
             if (Number.isFinite(n) && n >= 0) {
               if (n > 0) turnApiExactCache.set(job.tid, { text: job.ch.text ?? '', tokens: n });
@@ -31314,11 +31864,18 @@ STRICT RULES:
   function getModelContextLimit() {
     let limit = 0;
     try {
-      const conv = getActiveConvInfo()?.conv;
-      const modelName = conv?.Ga?.model?.() || services.inlinePromptSvc?.jb?.A?.()?.[0]?.model?.() || services.inlinePromptSvc?.jb?.I?.()?.[0]?.getName?.();
-      if (modelName) {
-        const metaSvc = services.modelMetaSvc || services.inlinePromptSvc?.jb?.Za || services.chatCtrl?.Za;
-        if (metaSvc && typeof metaSvc.L_ === 'function') limit = Number(metaSvc.L_(modelName)) || 0;
+      const info = getActiveConvInfo();
+      const conv = info?.conv;
+      const activeModelObj = getChatStateModels()?.[0];
+      if (typeof activeModelObj?.getInputTokenLimit === 'function') {
+        limit = Number(activeModelObj.getInputTokenLimit()) || 0;
+      }
+      if (!limit) {
+        const modelName = info?.settingsObj?.model?.() || conv?.La?.model?.() || conv?.Ga?.model?.() || getChatStateSettings()?.[0]?.model?.() || activeModelObj?.getName?.();
+        if (modelName) {
+          const metaSvc = services.modelMetaSvc || services.chatCtrl?.Za;
+          if (metaSvc && typeof metaSvc.L_ === 'function') limit = Number(metaSvc.L_(modelName)) || 0;
+        }
       }
     } catch (_) {}
     if (!limit || limit <= 0) {
@@ -31339,11 +31896,12 @@ STRICT RULES:
     const ids = convInfo?.idsSig?.() || [];
     const limit = getModelContextLimit();
     const conv = convInfo?.conv;
-    const modelName = conv?.Ga?.model?.() || services.inlinePromptSvc?.jb?.I?.()?.[0]?.getName?.() || '';
+    const modelName = convInfo?.settingsObj?.model?.() || conv?.La?.model?.() || conv?.Ga?.model?.() || getChatStateModels()?.[0]?.getName?.() || '';
 
     const sysText = getSystemInstText(conv);
     const cachedSys = turnApiExactCache.get('__ais_system__');
-    const nativeSysTok = typeof conv?.F === 'function' ? Number(conv.F()) : 0;
+    const rawConvF = typeof conv?.F === 'function' ? conv.F() : 0;
+    const nativeSysTok = typeof rawConvF === 'number' ? rawConvF : 0;
     const sysTokens = sysText
       ? ((cachedSys && cachedSys.text === sysText)
         ? cachedSys.tokens
@@ -31396,8 +31954,9 @@ STRICT RULES:
         const ch = entities.get(id);
         if (!ch) continue;
         const isThought = !!ch.thought;
+        const chType = getChunkType(ch);
         const vf = (ch.role === 'user' && !isThought && typeof ch.text === 'string') ? parseVFileChunkText(ch.text) : null;
-        const isUserFile = ch.role === 'user' && !isThought && (!!vf || (ch.yb && ch.yb !== 'text'));
+        const isUserFile = ch.role === 'user' && !isThought && (!!vf || (chType && chType !== 'text'));
         const sum = getTurnTokenSummary(ch, id);
         historyRaw += sum.baseTok;
         historySent += sum.sentTok;
@@ -31415,8 +31974,8 @@ STRICT RULES:
           num: msgNum,
           role: ch.role || 'user',
           isThought,
-          yb: ch.yb || 'text',
-          attLabel: (ch.yb && ch.yb !== 'text') ? (describeAttachment(ch)?.label || '') : '',
+          yb: chType || 'text',
+          attLabel: (chType && chType !== 'text') ? (describeAttachment(ch)?.label || '') : '',
           text: ch.text || '',
           summary: sum,
         });
@@ -31991,7 +32550,7 @@ STRICT RULES:
     }
     const lastId = ids[ids.length - 1];
     const conv = info.conv;
-    const blSig = typeof conv?.Bl === 'function' ? conv.Bl : null;
+    const blSig = info.streamSig || (typeof conv?.Fl === 'function' ? conv.Fl : (typeof conv?.Bl === 'function' ? conv.Bl : null));
     const prevBl = blSig ? blSig() : undefined;
     return new Promise((resolve) => {
       const doneTimer = NATIVE_ST(() => {
@@ -33110,9 +33669,12 @@ STRICT RULES:
       if (!it) { navLockRaf = null; return; }
       const desired = Math.max(0, it.offset - 10);
       if (Math.abs(scrollerEl.scrollTop - desired) > 1) {
+        const vh = cachedViewportH || scrollerEl.clientHeight || 770;
+        markProgrammaticScroll();
         scrollerEl.scrollTop = desired;
-        renderVirtualWindow();
-        updateScrollbarLayout();
+        prevScrollerTop = desired;
+        renderVirtualWindow(desired, vh, 0, 0, true);
+        updateScrollbarLayout(true, desired, Math.max(totalTrackHeight + cachedExtraBelowTrack, 1), vh);
       }
       if (performance.now() - startTs < 260) {
         navLockRaf = NATIVE_RAF(tick);
@@ -34327,9 +34889,12 @@ STRICT RULES:
     scrollSync: (top) => {
       if (!scrollerEl) return;
       pinnedToBottom = false;
+      const vh = cachedViewportH || scrollerEl.clientHeight || 770;
+      markProgrammaticScroll();
       scrollerEl.scrollTop = top;
-      renderVirtualWindow();
-      updateScrollbarLayout();
+      prevScrollerTop = top;
+      renderVirtualWindow(top, vh);
+      updateScrollbarLayout(true, top, Math.max(totalTrackHeight + cachedExtraBelowTrack, 1), vh);
     },
     getAntiDeleteState: () => ({
       ready: !!window.__aisAntiDeleteReady,
@@ -34383,9 +34948,9 @@ STRICT RULES:
         const entities = new Map(services.entitiesSig());
         const conv = services.fcSig?.()?.[0];
         const meta = resolveConvSignals(conv, entities);
-        const idsSig = meta?.idsSig || conv?.Ad;
+        const idsSig = meta?.idsSig || conv?.Id || conv?.Ad;
         const id = `ais-imp-msg-${Date.now()}`;
-        entities.set(id, { id, yb: 'text', role: 'user', text: promptText, timestamp: Date.now(), Ac: 1, tokenCount: 0 });
+        entities.set(id, { id, [getChunkTypeKey()]: 'text', role: 'user', text: promptText, timestamp: Date.now(), [getChunkStatusKey()]: 1, Ec: 1, Ac: 1, tokenCount: 0 });
         services.entitiesSig.set(entities);
         idsSig.set([...(idsSig() || []), id]);
       }, null, [fakeCtx], fakeCtx);
