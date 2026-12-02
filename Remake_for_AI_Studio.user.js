@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Remake for AI Studio
 // @namespace    https://github.com/darthalex2014/Remake-For-Ai-Studio
-// @version      1.0.3
+// @version      1.0.4
 // @description  60-FPS virtualized native chat engine for Google AI Studio with Speech Studio & AI Script Director (TTS), Auto-Voice, Context Manager (filters, code compression & bulk delete), Markdown export/import, Optical PDF, and custom themes
 // @author       WyccStreams aka Alex(GoD) aka darthalex2014
 // @copyright    2026, WyccStreams aka Alex(GoD) aka darthalex2014
@@ -334,15 +334,48 @@
       contain: strict !important;
     }
     ms-chunk-editor.ais-has-fast-session { position: relative !important; }
+    /* ais-kill-bottom-shadow-v2 */
     body.ais-fast-active ms-chat-session:not(.ais-fast-session) {
       position: absolute !important;
-      inset: 0 !important;
-      opacity: 0.001 !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      height: 0 !important;
+      max-height: 0 !important;
+      opacity: 0 !important;
       visibility: hidden !important;
       pointer-events: none !important;
       z-index: -1 !important;
       overflow: hidden !important;
       contain: strict !important;
+    }
+    body.ais-fast-active ms-chunk-editor footer,
+    body.ais-fast-active section.chunk-editor-main footer,
+    body.ais-fast-active .prompt-input-wrapper-container,
+    body.ais-fast-active .prompt-input-wrapper,
+    body.ais-fast-active .prompt-box-wrapper,
+    body.ais-fast-active ms-prompt-box,
+    body.ais-fast-active ms-prompt-box .prompt-box-container {
+      box-shadow: none !important;
+      filter: none !important;
+    }
+    body.ais-fast-active ms-chunk-editor footer,
+    body.ais-fast-active section.chunk-editor-main footer,
+    body.ais-fast-active .prompt-input-wrapper-container,
+    body.ais-fast-active .prompt-input-wrapper,
+    body.ais-fast-active .prompt-box-wrapper,
+    body.ais-fast-active ms-prompt-box {
+      background: transparent !important;
+      background-color: transparent !important;
+      background-image: none !important;
+      border-top: none !important;
+    }
+    body.ais-fast-active ms-prompt-box .prompt-box-container::before,
+    body.ais-fast-active ms-prompt-box .prompt-box-container::after {
+      display: none !important;
+      content: none !important;
+      box-shadow: none !important;
+      background: none !important;
     }
     ms-chat-session.ais-fast-session { display: none !important; }
     body.ais-fast-active ms-chat-session.ais-fast-session {
@@ -528,6 +561,15 @@
       width: 100% !important;
       min-width: 240px !important;
       display: block !important;
+    }
+    body.ais-fast-active ms-chat-session.ais-fast-session .ais-media-card ms-audio-chunk .audio-widget {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      padding: 8px !important;
+    }
+    body.ais-fast-active ms-chat-session.ais-fast-session .ais-media-card ms-audio-chunk audio {
+      min-width: 0 !important;
+      width: 100% !important;
     }
     body.ais-fast-active ms-chat-session.ais-fast-session .chat-turn-container .author-label .timestamp {
       white-space: nowrap !important;
@@ -2891,11 +2933,47 @@
       background: var(--color-v3-surface-container, rgba(255, 255, 255, 0.04));
       box-sizing: border-box;
     }
+    .ais-sys-backup-bar.is-compact {
+      flex-wrap: nowrap;
+      margin: 2px 0 0;
+      padding: 4px 5px;
+      gap: 5px;
+    }
     .ais-sys-backup-lbl {
       font-size: 11px;
       font-weight: 700;
       color: var(--color-v3-text-var, #9aa0a6);
       margin-right: auto;
+      white-space: nowrap;
+    }
+    .ais-backup-btn-row {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+    }
+    .ais-sys-backup-bar:not(.is-compact) .ais-backup-btn-row {
+      width: auto;
+      flex: 0 1 auto;
+    }
+    .ais-backup-btn-row > .ais-tts-sbtn {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 4px 7px;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media screen and (max-width: 560px) {
+      .ais-sys-backup-bar:not(.is-compact) .ais-backup-btn-row {
+        width: 100%;
+        flex: 1 1 100%;
+      }
     }
     .ais-mod-sidebar-card {
       margin-top: 8px;
@@ -3092,11 +3170,48 @@
     html.ais-has-site-bg .ais-fast-scroller,
     html.ais-has-site-bg ms-autoscroll-container,
     html.ais-has-site-bg .chat-container,
-    html.ais-has-site-bg .chat-view-container {
+    html.ais-has-site-bg .chat-view-container,
+    html.ais-has-site-bg ms-chunk-editor footer,
+    html.ais-has-site-bg section.chunk-editor-main footer,
+    html.ais-has-site-bg .prompt-input-wrapper-container,
+    html.ais-has-site-bg .prompt-input-wrapper,
+    html.ais-has-site-bg .prompt-box-wrapper,
+    html.ais-has-site-bg ms-prompt-box {
       background: transparent !important;
       background-color: transparent !important;
+      background-image: none !important;
+      box-shadow: none !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
+    }
+    body.ais-fast-active ms-chunk-editor footer::before,
+    body.ais-fast-active ms-chunk-editor footer::after,
+    body.ais-fast-active section.chunk-editor-main footer::before,
+    body.ais-fast-active section.chunk-editor-main footer::after,
+    body.ais-fast-active .prompt-input-wrapper-container::before,
+    body.ais-fast-active .prompt-input-wrapper-container::after,
+    body.ais-fast-active .prompt-input-wrapper::before,
+    body.ais-fast-active .prompt-input-wrapper::after,
+    body.ais-fast-active ms-prompt-box::before,
+    body.ais-fast-active ms-prompt-box::after,
+    body.ais-fast-active ms-chat-session.ais-fast-session::before,
+    body.ais-fast-active ms-chat-session.ais-fast-session::after,
+    body.ais-fast-active ms-chat-session.ais-fast-session > ms-autoscroll-container::before,
+    body.ais-fast-active ms-chat-session.ais-fast-session > ms-autoscroll-container::after {
+      display: none !important;
+      content: none !important;
+      background: none !important;
+      background-image: none !important;
+      box-shadow: none !important;
+    }
+    body.ais-fast-active ms-chunk-editor footer,
+    body.ais-fast-active section.chunk-editor-main footer,
+    body.ais-fast-active .prompt-input-wrapper-container,
+    body.ais-fast-active .prompt-input-wrapper,
+    body.ais-fast-active ms-chat-session.ais-fast-session > ms-autoscroll-container {
+      box-shadow: none !important;
+      mask-image: none !important;
+      -webkit-mask-image: none !important;
     }
     html.ais-has-site-bg ms-app { position: relative; z-index: 1; }
     html.ais-has-site-bg:not(.ais-custom-theme) ms-header {
@@ -3128,13 +3243,10 @@
       background-color: rgba(241, 245, 249, 0.96) !important;
       border-color: rgba(26, 115, 232, 0.24) !important;
     }
-    html.ais-has-site-bg:not(.ais-custom-theme) ms-prompt-box,
     html.ais-has-site-bg:not(.ais-custom-theme) ms-prompt-box .prompt-box-container {
       background-color: rgba(24, 25, 29, 0.95) !important;
     }
-    html.ais-has-site-bg.ais-light-theme:not(.ais-custom-theme) ms-prompt-box,
     html.ais-has-site-bg.ais-light-theme:not(.ais-custom-theme) ms-prompt-box .prompt-box-container,
-    html.ais-has-site-bg body.light-theme:not(.ais-custom-theme) ms-prompt-box,
     html.ais-has-site-bg body.light-theme:not(.ais-custom-theme) ms-prompt-box .prompt-box-container {
       background-color: rgba(255, 255, 255, 0.96) !important;
     }
@@ -6973,13 +7085,13 @@
         const entities = info?.entities;
         if (!Array.isArray(ids) || !ids.length) return setVal;
         const isRunNow = !!(info?.isRunning);
+        if (isRunNow) return new Set();
         const out = new Set();
-        const tailStart = isRunNow ? Math.max(0, ids.length - 1) : ids.length;
         for (let i = 0; i < ids.length; i++) {
           const id = ids[i];
           if (!setVal.has(id)) continue;
           const ent = entities instanceof Map ? entities.get(id) : null;
-          if (i >= tailStart || (ent && !ent.thought && getChunkStatus(ent) === undefined)) out.add(id);
+          if (ent && !ent.thought && !isChunkGenerating(ent) && getChunkStatus(ent) === undefined) out.add(id);
         }
         return out;
       };
@@ -10181,8 +10293,10 @@
     return Math.max(22, Math.floor(w / charPx));
   }
 
-  function estimateMegaSliceHeight(sliceText, wrapCols = 0, lineH = 21) {
-    const cols = wrapCols > 0 ? wrapCols : getApproxWrapCols(7.8, 32);
+  function estimateMegaSliceHeight(sliceText, wrapCols = 0, lineH = 0) {
+    const fPx = getEffectiveTurnFontPx('model');
+    const effLineH = lineH > 0 ? lineH : Math.max(15, Math.round(fPx * 1.5));
+    const cols = wrapCols > 0 ? wrapCols : getApproxWrapCols(Math.max(5, fPx * 0.56), 32);
     let lines = 0;
     let cur = 0;
     for (let i = 0; i < sliceText.length; i++) {
@@ -10194,7 +10308,7 @@
       }
     }
     lines += Math.max(1, Math.ceil(cur / cols));
-    return Math.max(lineH, lines * lineH);
+    return Math.max(effLineH, lines * effLineH);
   }
 
   let megaSliceRo = null;
@@ -10557,6 +10671,9 @@
       else { headCut = -1; tailCut = -1; }
     }
 
+    const codeFontPx = getEffectiveTurnFontPx('model') * 0.92;
+    const codeLineH = Math.max(14, Math.round(codeFontPx * 1.5));
+    const codeCharPx = Math.max(4.8, codeFontPx * 0.56);
     const pushChunkedRange = (rangeStart, rangeEnd, zone) => {
       let pos = rangeStart;
       while (pos < rangeEnd) {
@@ -10566,17 +10683,17 @@
           if (nl !== -1 && nl < rangeEnd && nl - pos < CODE_SLICE_CHARS + 1200) nextEnd = nl + 1;
         }
         const chunkStr = trimmed.slice(pos, nextEnd);
-        slices.push({ text: chunkStr, zone, h: estimateMegaSliceHeight(chunkStr, getApproxWrapCols(7.5, 44), 22), off: 0, measured: false, el: null });
+        slices.push({ text: chunkStr, zone, h: estimateMegaSliceHeight(chunkStr, getApproxWrapCols(codeCharPx, 44), codeLineH), off: 0, measured: false, el: null });
         pos = nextEnd;
       }
     };
 
     if (headCut > 0 && tailCut > headCut) {
       const headStr = trimmed.slice(0, headCut);
-      slices.push({ text: headStr, zone: 'keep', h: estimateMegaSliceHeight(headStr, getApproxWrapCols(7.5, 44), 22), off: 0, measured: false, el: null });
+      slices.push({ text: headStr, zone: 'keep', h: estimateMegaSliceHeight(headStr, getApproxWrapCols(codeCharPx, 44), codeLineH), off: 0, measured: false, el: null });
       pushChunkedRange(headCut, tailCut, 'omit');
       const tailStr = trimmed.slice(tailCut);
-      slices.push({ text: tailStr, zone: 'keep', h: estimateMegaSliceHeight(tailStr, getApproxWrapCols(7.5, 44), 22), off: 0, measured: false, el: null });
+      slices.push({ text: tailStr, zone: 'keep', h: estimateMegaSliceHeight(tailStr, getApproxWrapCols(codeCharPx, 44), codeLineH), off: 0, measured: false, el: null });
     } else {
       pushChunkedRange(0, len, '');
     }
@@ -10585,7 +10702,7 @@
       mountOverscan: 1200,
       targetOverscan: 2200,
       hystPad: 280,
-      reestimateSlice: (sl) => estimateMegaSliceHeight(sl.text || '', getApproxWrapCols(7.5, 44), 22),
+      reestimateSlice: (sl) => estimateMegaSliceHeight(sl.text || '', getApproxWrapCols(codeCharPx, 44), codeLineH),
       materialize(sl, idx, c) {
         if (!sl.el) {
           const div = document.createElement('div');
@@ -11914,10 +12031,15 @@
     let blockedQo = null;
 
     for (const [, v] of newMap.entries()) {
-      if (!v || v.role !== 'model') continue;
+      if (!v || v.role !== 'model' || isChunkGenerating(v)) continue;
       const qoInfo = findChunkQo(v);
       const frNum = Number(qoInfo?.val?.finishReason);
-      const hasBlockedCode = !!(qoInfo && (ANTI_DEL_BLOCKED_CODES.has(frNum) || BLOCK_FINISH_REASONS.has(frNum)));
+      const hasNonZeroBlock = !!(qoInfo && frNum > 0 && (ANTI_DEL_BLOCKED_CODES.has(frNum) || BLOCK_FINISH_REASONS.has(frNum)));
+      const hasZeroBlock = !!(qoInfo && frNum === 0 && (
+        isPolicyErrorMessage(qoInfo.val?.finishMessage)
+        || (Array.isArray(qoInfo.val?.safetyRatings) && qoInfo.val.safetyRatings.some((r) => Number(r?.probability ?? r?.prob ?? 0) >= 2))
+      ));
+      const hasBlockedCode = hasNonZeroBlock || hasZeroBlock;
       const hasPolicyErr = isPolicyErrorMessage(v.errorMessage);
       if (!hasBlockedCode && !hasPolicyErr) continue;
       if (v.text && !hasPolicyErr) continue;
@@ -14834,12 +14956,41 @@
           bgBtn.className = 'ais-media-card-btn';
           bgBtn.textContent = '🖼';
           bgBtn.title = 'Apply as blurred site background';
-          bgBtn.addEventListener('click', (e) => {
+          bgBtn.addEventListener('click', async (e) => {
             e.stopPropagation();
-            const attSrc = gi.att?.dataUrl || (gi.att?.base64 && gi.att?.mimeType ? `data:${gi.att.mimeType};base64,${gi.att.base64}` : '');
+            let attSrc = gi.att?.dataUrl || (gi.att?.base64 && gi.att?.mimeType ? `data:${gi.att.mimeType};base64,${gi.att.base64}` : '');
+            let mime = gi.att?.mimeType || 'image/png';
+            if (!attSrc && gi.att?.driveId) {
+              showToast('Loading image for background…', 1800);
+              try {
+                const driveSvc = ensureDriveSvc();
+                if (services.driveMediaFn && driveSvc) {
+                  const resp = await services.driveMediaFn(driveSvc, gi.att.driveId, true);
+                  if (resp && resp.ok) {
+                    const blob = await resp.blob();
+                    mime = blob.type || mime;
+                    const b64 = await blobToBase64(blob);
+                    if (b64) attSrc = `data:${mime};base64,${b64}`;
+                  }
+                }
+              } catch (_) {}
+            }
+            if (!attSrc && gi.att?.blobUrl) {
+              try {
+                const blob = await dataUriToBlob(gi.att.blobUrl);
+                mime = blob.type || mime;
+                const b64 = await blobToBase64(blob);
+                if (b64) attSrc = `data:${mime};base64,${b64}`;
+              } catch (_) {}
+            }
+            if (!attSrc && gi.att?.thumbnailLink) {
+              attSrc = gi.att.thumbnailLink;
+            }
             if (attSrc) {
-              applyAndPersistSiteBg(attSrc, gi.att?.mimeType || 'image/png', gi.att?.name || 'Chat Background');
+              await applyAndPersistSiteBg(attSrc, mime, gi.att?.name || 'Chat Background');
               showToast('Site background updated from chat image');
+            } else {
+              showToast('Image data unavailable yet');
             }
           });
           tools.appendChild(bgBtn);
@@ -14995,6 +15146,7 @@
       const ctxVisible = !!(refs.shieldBtn || refs.eyeBtn || refs.eyeUpBtn);
       refs.actionsBar.style.display = (editVisible || rerunVisible || optsVisible || ctxVisible) ? '' : 'none';
     }
+    refs.lastConvRunning = !!it.convRunning;
   }
 
   function syncTurnStateClasses(turnEl, contEl, promptChunk, footerEl, hasStickyCb) {
@@ -15406,6 +15558,7 @@
       isSyntheticLoader: !!it.isSyntheticLoader,
       showAuthorLabel: !!it.showAuthorLabel,
       showTurnSeparator: !!it.showTurnSeparator,
+      lastConvRunning: !!it.convRunning,
     };
     syncTurnContextVisuals(turnEl.__aisRefs, it);
 
@@ -15561,7 +15714,7 @@
     const dataUrl = imgInl?.url || fileInl?.url || audInl?.url || vidInl?.url || (typeof chunkDataUrl === 'string' && chunkDataUrl.startsWith('data:') ? chunkDataUrl : '') || '';
     const base64 = readInlineB64(fileInl) || readInlineB64(imgInl) || readInlineB64(audInl) || readInlineB64(vidInl) || readInlineB64(imgUrlAlt) || '';
 
-    if ((chType === 'audio' || chType === 'video') && driveId && !dataUrl && !base64 && !driveMediaUrlCache.has(driveId)) {
+    if ((chType === 'audio' || chType === 'video' || (chType === 'image' && !thumbnailLink)) && driveId && !dataUrl && !base64 && !driveMediaUrlCache.has(driveId)) {
       ensureDriveMediaUrl(driveId);
     }
     const driveMediaUrl = (driveId && driveMediaUrlCache.get(driveId)) || '';
@@ -15652,7 +15805,265 @@
   let sbItems = [];
   const pendingMediaJobs = new Map();
 
+  const GEN_MEDIA_PREFIX = 'ais_gen_media_v1_';
+  const GEN_MEDIA_MAX_ROUTES = 35;
+  let genMediaLoadedRoute = null;
+  let genMediaRecords = [];
+  let genMediaSaveTimer = 0;
+
+  function formatAudioLabelFromFileName(name) {
+    const raw = String(name || '').trim();
+    if (!raw) return 'Audio';
+    return raw
+      .replace(/^ais_voice_/i, '')
+      .replace(/\.wav$/i, '')
+      .replace(/_/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim() || 'Audio';
+  }
+
+  function loadGenMediaRegistryForRoute(routePath = location.pathname) {
+    const cleanRoute = (routePath && routePath.length > 1 && routePath.endsWith('/')) ? routePath.slice(0, -1) : (routePath || '/');
+    if (genMediaLoadedRoute === cleanRoute) return;
+    const prevRoute = genMediaLoadedRoute;
+    const isNewChatRoute = (r) => /(?:^|\/)new_chat$/.test(r || '');
+
+    let destRaw = null;
+    if (/^(?:\/u\/\d+)?\/prompts\/.+/.test(cleanRoute)) {
+      try { destRaw = localStorage.getItem(GEN_MEDIA_PREFIX + cleanRoute); } catch (_) {}
+    }
+    if (isNewChatRoute(prevRoute) && !isNewChatRoute(cleanRoute) && /^(?:\/u\/\d+)?\/prompts\/.+/.test(cleanRoute) && !destRaw && genMediaRecords.length > 0) {
+      genMediaLoadedRoute = cleanRoute;
+      try { localStorage.removeItem(GEN_MEDIA_PREFIX + prevRoute); } catch (_) {}
+      saveGenMediaRegistryNow();
+      return;
+    }
+
+    genMediaLoadedRoute = cleanRoute;
+    genMediaRecords = [];
+    if (!/^(?:\/u\/\d+)?\/prompts\/.+/.test(cleanRoute)) return;
+
+    if (!destRaw && !isNewChatRoute(cleanRoute)) {
+      const ncRoute = cleanRoute.replace(/\/prompts\/.+$/, '/prompts/new_chat');
+      try {
+        const ncRaw = localStorage.getItem(GEN_MEDIA_PREFIX + ncRoute);
+        if (ncRaw) {
+          destRaw = ncRaw;
+          localStorage.setItem(GEN_MEDIA_PREFIX + cleanRoute, ncRaw);
+          localStorage.removeItem(GEN_MEDIA_PREFIX + ncRoute);
+        }
+      } catch (_) {}
+    }
+    if (!destRaw) return;
+    try {
+      const parsed = JSON.parse(destRaw);
+      if (Array.isArray(parsed?.records)) {
+        genMediaRecords = parsed.records.filter((r) => r && (r.kind === 'image' || r.kind === 'audio'));
+      }
+    } catch (_) {}
+  }
+
+  function saveGenMediaRegistryNow() {
+    if (genMediaSaveTimer) { NATIVE_CT(genMediaSaveTimer); genMediaSaveTimer = 0; }
+    const cleanRoute = getDraftRoute();
+    if (!cleanRoute) return;
+    const key = GEN_MEDIA_PREFIX + cleanRoute;
+    try {
+      if (!genMediaRecords.length) {
+        localStorage.removeItem(key);
+        return;
+      }
+      if (genMediaRecords.length > 250) genMediaRecords = genMediaRecords.slice(-250);
+      const otherKeys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(GEN_MEDIA_PREFIX) && k !== key) {
+          try {
+            const p = JSON.parse(localStorage.getItem(k) || 'null');
+            otherKeys.push({ k, ts: Number(p?.ts) || 0 });
+          } catch (_) { localStorage.removeItem(k); }
+        }
+      }
+      if (otherKeys.length >= GEN_MEDIA_MAX_ROUTES) {
+        otherKeys.sort((a, b) => a.ts - b.ts);
+        for (let i = 0; i <= otherKeys.length - GEN_MEDIA_MAX_ROUTES; i++) localStorage.removeItem(otherKeys[i].k);
+      }
+      localStorage.setItem(key, JSON.stringify({ ts: Date.now(), records: genMediaRecords }));
+    } catch (_) {}
+  }
+
+  function scheduleGenMediaRegistrySave() {
+    if (genMediaSaveTimer) return;
+    genMediaSaveTimer = NATIVE_ST(saveGenMediaRegistryNow, 180);
+  }
+
+  function upsertGenMediaRecord(rec, immediate = false) {
+    if (!rec || (rec.kind !== 'image' && rec.kind !== 'audio')) return null;
+    loadGenMediaRegistryForRoute();
+    let hit = genMediaRecords.find((r) =>
+      (rec.driveId && r.driveId === rec.driveId)
+      || (rec.id && r.id === rec.id)
+      || (rec.prevTextFp && r.prevTextFp === rec.prevTextFp && r.kind === rec.kind && r.offsetInAnchor === rec.offsetInAnchor)
+      || (rec.fileName && r.fileName === rec.fileName && r.kind === rec.kind)
+    );
+    let changed = false;
+    if (hit) {
+      for (const f of ['id', 'driveId', 'fileName', 'label', 'prevTextFp']) {
+        if (rec[f] && hit[f] !== rec[f]) { hit[f] = rec[f]; changed = true; }
+      }
+      if (typeof rec.isBg === 'boolean' && rec.isBg && !hit.isBg) { hit.isBg = true; changed = true; }
+      if (typeof rec.offsetInAnchor === 'number' && rec.offsetInAnchor >= 0 && hit.offsetInAnchor !== rec.offsetInAnchor) {
+        hit.offsetInAnchor = rec.offsetInAnchor;
+        changed = true;
+      }
+    } else {
+      hit = {
+        id: rec.id || '',
+        driveId: rec.driveId || '',
+        kind: rec.kind,
+        isBg: !!rec.isBg,
+        label: rec.label || '',
+        fileName: rec.fileName || '',
+        prevTextFp: rec.prevTextFp || '',
+        offsetInAnchor: typeof rec.offsetInAnchor === 'number' ? rec.offsetInAnchor : -1,
+      };
+      genMediaRecords.push(hit);
+      changed = true;
+    }
+    if (changed) {
+      if (immediate) saveGenMediaRegistryNow();
+      else scheduleGenMediaRegistrySave();
+    }
+    return hit;
+  }
+
+  function computePrevTextAnchorForInsert(entities, ids, insertAt, kind) {
+    let prevTextFp = '';
+    let offsetInAnchor = 0;
+    for (let i = Math.min(insertAt, ids.length) - 1; i >= 0; i--) {
+      const ch = entities.get(ids[i]);
+      if (!ch) continue;
+      const t = getChunkType(ch);
+      if (t === 'text' && !ch.thought) {
+        prevTextFp = computeChunkFingerprint(ch);
+        break;
+      }
+      if (t === kind) offsetInAnchor++;
+    }
+    return { prevTextFp, offsetInAnchor };
+  }
+
+  function isGeneratedMediaChunk(ch) {
+    if (!ch || typeof ch !== 'object') return false;
+    if (ch.aisGeneratedImage || ch.aisGeneratedBg || ch.aisGeneratedAudio) return true;
+    const chType = getChunkType(ch);
+    if (chType !== 'image' && chType !== 'audio') return false;
+    const ek = services.entityKeys;
+    const driveId = (ch[ek.drive] || ch.wb || ch.ob || ch.pb)?.id || '';
+    const rawName = (driveId && driveMetaCache.get(String(driveId))?.name)
+      || (ch[ek.drive] || ch.wb || ch.ob || ch.pb)?.name
+      || (ch[ek.imageInline] || ch.Tk || ch.Dk || ch.Ek)?.name
+      || (ch[ek.audioInline] || ch.uk || ch.qk || ch.pk)?.name
+      || '';
+    if (genMediaRecords.some((r) => (driveId && r.driveId === String(driveId)) || (ch.id && r.id === ch.id))) return true;
+    if (chType === 'image' && /^(?:site_bg|ai_art|generated)_\d+\.(?:png|jpe?g|webp)$/i.test(rawName)) return true;
+    if (chType === 'audio' && /^(?:ais_voice_|voice_\d+)/i.test(rawName)) return true;
+    return false;
+  }
+
+  function resolveGeneratedMediaMeta(ch, chType, att, prevCtx) {
+    if (!ch || (chType !== 'image' && chType !== 'audio')) return null;
+    const driveId = att?.driveId ? String(att.driveId) : '';
+    const realName = (att?.name && att.name !== 'Drive file' && att.name !== 'Attachment' && att.name !== chType) ? String(att.name) : '';
+
+    if (chType === 'image' && (ch.aisGeneratedImage || ch.aisGeneratedBg)) {
+      upsertGenMediaRecord({
+        id: ch.id,
+        driveId,
+        kind: 'image',
+        isBg: !!ch.aisGeneratedBg,
+        fileName: realName,
+        prevTextFp: prevCtx?.fp || '',
+        offsetInAnchor: prevCtx?.offsetInAnchor ?? -1,
+      });
+      return { kind: 'image', isBg: !!ch.aisGeneratedBg, label: '' };
+    }
+    if (chType === 'audio' && ch.aisGeneratedAudio) {
+      const lbl = ch.aisAudioLabel || att?.audioTitle || formatAudioLabelFromFileName(realName);
+      upsertGenMediaRecord({
+        id: ch.id,
+        driveId,
+        kind: 'audio',
+        isBg: false,
+        label: lbl,
+        fileName: realName,
+        prevTextFp: prevCtx?.fp || '',
+        offsetInAnchor: prevCtx?.offsetInAnchor ?? -1,
+      });
+      return { kind: 'audio', isBg: false, label: lbl };
+    }
+
+    const rec = genMediaRecords.find((r) =>
+      r.kind === chType && (
+        (driveId && r.driveId === driveId)
+        || (ch.id && r.id === ch.id)
+        || (prevCtx?.fp && r.prevTextFp === prevCtx.fp && r.offsetInAnchor === prevCtx.offsetInAnchor)
+        || (realName && r.fileName === realName)
+      )
+    );
+    if (rec) {
+      const oldId = rec.id;
+      if (oldId && ch.id && oldId !== ch.id) {
+        let ctxMigrated = false;
+        if (ctxExcludedIds.delete(oldId)) { ctxExcludedIds.add(ch.id); ctxMigrated = true; }
+        if (ctxBrightExcludedIds.delete(oldId)) { ctxBrightExcludedIds.add(ch.id); ctxMigrated = true; }
+        if (ctxProtectedIds.delete(oldId)) { ctxProtectedIds.add(ch.id); ctxMigrated = true; }
+        if (ctxMigrated) saveContextFilterState();
+      }
+      upsertGenMediaRecord({
+        id: ch.id,
+        driveId: driveId || rec.driveId,
+        kind: chType,
+        isBg: !!rec.isBg,
+        label: rec.label || (chType === 'audio' ? formatAudioLabelFromFileName(realName) : ''),
+        fileName: realName || rec.fileName,
+        prevTextFp: prevCtx?.fp || rec.prevTextFp,
+        offsetInAnchor: prevCtx?.offsetInAnchor ?? rec.offsetInAnchor,
+      });
+      try {
+        if (chType === 'image') { ch.aisGeneratedImage = true; if (rec.isBg) ch.aisGeneratedBg = true; }
+        else { ch.aisGeneratedAudio = true; if (rec.label) ch.aisAudioLabel = rec.label; }
+      } catch (_) {}
+      return { kind: chType, isBg: !!rec.isBg, label: rec.label || (chType === 'audio' ? formatAudioLabelFromFileName(realName) : '') };
+    }
+
+    if (chType === 'image' && /^(?:site_bg|ai_art|generated)_\d+\.(?:png|jpe?g|webp)$/i.test(realName)) {
+      const isBg = /^site_bg_/i.test(realName);
+      upsertGenMediaRecord({
+        id: ch.id, driveId, kind: 'image', isBg, fileName: realName,
+        prevTextFp: prevCtx?.fp || '', offsetInAnchor: prevCtx?.offsetInAnchor ?? -1,
+      });
+      try { ch.aisGeneratedImage = true; if (isBg) ch.aisGeneratedBg = true; } catch (_) {}
+      return { kind: 'image', isBg, label: '' };
+    }
+    if (chType === 'audio' && (
+      /^(?:ais_voice_|voice_\d+)/i.test(realName)
+      || (ch.role === 'user' && prevCtx?.role === 'model' && (/\.wav$/i.test(realName) || String(att?.mimeType || '').toLowerCase() === 'audio/wav'))
+    )) {
+      const lbl = formatAudioLabelFromFileName(realName);
+      upsertGenMediaRecord({
+        id: ch.id, driveId, kind: 'audio', isBg: false, label: lbl, fileName: realName,
+        prevTextFp: prevCtx?.fp || '', offsetInAnchor: prevCtx?.offsetInAnchor ?? -1,
+      });
+      try { ch.aisGeneratedAudio = true; ch.aisAudioLabel = lbl; } catch (_) {}
+      return { kind: 'audio', isBg: false, label: lbl };
+    }
+
+    return null;
+  }
+
   function extractTurns() {
+    loadGenMediaRegistryForRoute();
     const info = getActiveConvInfo();
     if (!info) return [];
     const { entities, idsSig, convStatus, streamingId, runningSigVal, isRunning } = info;
@@ -15667,7 +16078,7 @@
     let lastUserIdx = -1;
     for (let i = ids.length - 1; i >= 0; i--) {
       const chU = entities.get(ids[i]);
-      if (chU?.role === 'user' && !chU?.aisGeneratedImage && !chU?.aisGeneratedBg && !chU?.aisGeneratedAudio) { lastUserIdx = i; break; }
+      if (chU?.role === 'user' && !isGeneratedMediaChunk(chU)) { lastUserIdx = i; break; }
     }
 
     const pendingByAnchor = new Map();
@@ -15685,6 +16096,7 @@
     const rawTurns = [];
     let currentStreamingTurnId = null;
     let curAnchorTurnId = '';
+    const lastTextAnchor = { fp: '', role: '', mediaOffsets: { image: 0, audio: 0 } };
 
     const flushPendingForAnchor = (anchorId) => {
       if (!anchorId) return;
@@ -15717,7 +16129,7 @@
       const id = ids[i];
       const ch = entities.get(id);
       if (!ch) continue;
-      const isGenMedia = !!(ch.aisGeneratedImage || ch.aisGeneratedBg || ch.aisGeneratedAudio);
+      const isGenMedia = isGeneratedMediaChunk(ch);
       if (!isGenMedia && curAnchorTurnId && curAnchorTurnId !== id) {
         flushPendingForAnchor(curAnchorTurnId);
       }
@@ -15786,8 +16198,20 @@
         }
         const att = describeAttachment(ch);
         if (att) {
-          const isGenImg = chType === 'image' && !!(ch.aisGeneratedImage || ch.aisGeneratedBg);
-          const isGenAud = chType === 'audio' && !!ch.aisGeneratedAudio;
+          const offInAnchor = (chType === 'image' || chType === 'audio') ? (lastTextAnchor.mediaOffsets[chType]++) : 0;
+          const genMeta = resolveGeneratedMediaMeta(ch, chType, att, {
+            fp: lastTextAnchor.fp,
+            role: lastTextAnchor.role,
+            offsetInAnchor: offInAnchor,
+          });
+          const isGenImg = chType === 'image' && genMeta?.kind === 'image';
+          const isGenAud = chType === 'audio' && genMeta?.kind === 'audio';
+          const isGenBg = isGenImg && !!genMeta.isBg;
+          const genAudLabel = isGenAud ? (genMeta.label || ch.aisAudioLabel || att.name || 'Audio') : '';
+          if (isGenBg) att.isBg = true;
+          if (isGenImg || isGenAud) att.isGeneratedMedia = true;
+          if (isGenAud && genAudLabel && !att.audioTitle) att.audioTitle = genAudLabel;
+
           const roleVal = ch.role || 'user';
           const prevTurn = rawTurns.length > 0 ? rawTurns[rawTurns.length - 1] : null;
           if (isGenImg && prevTurn && prevTurn.role === roleVal && prevTurn._isGenImgGroup) {
@@ -15795,7 +16219,7 @@
               turnId: id,
               role: roleVal,
               kind: 'image',
-              isBg: !!ch.aisGeneratedBg,
+              isBg: isGenBg,
               att,
             });
             prevTurn.attachments.push(att);
@@ -15804,7 +16228,7 @@
               turnId: id,
               role: roleVal,
               kind: 'audio',
-              label: ch.aisAudioLabel || att.name || 'Audio',
+              label: genAudLabel,
               att,
             });
             prevTurn.attachments.push(att);
@@ -15821,8 +16245,8 @@
                 turnId: id,
                 role: roleVal,
                 kind: isGenImg ? 'image' : 'audio',
-                isBg: !!ch.aisGeneratedBg,
-                label: isGenAud ? (ch.aisAudioLabel || att.name || 'Audio') : '',
+                isBg: isGenBg,
+                label: genAudLabel,
                 att,
               }],
               text: '',
@@ -15852,12 +16276,18 @@
       }
 
       const role = ch.role || 'user';
+      if (!ch.thought) {
+        lastTextAnchor.fp = computeChunkFingerprint(ch);
+        lastTextAnchor.role = role;
+        lastTextAnchor.mediaOffsets.image = 0;
+        lastTextAnchor.mediaOffsets.audio = 0;
+      }
       let promptFeedback = (role === 'model' && !ch.thought && !dismissedFeedbackIds.has(id))
         ? (rescuedNotices.get(id) || extractPromptFeedback(ch))
         : null;
       const hasLaterOutput = ids.slice(i + 1).some((nid) => {
         const n = entities.get(nid);
-        return n && (n.role === 'user' || ((n.text || '').trim().length > 0 && !n.Oj && !n.Qj));
+        return n && (n.role === 'user' || (!n.thought && (n.text || '').trim().length > 0 && !isChunkGenerating(n)));
       });
       const rawErr = typeof ch.errorMessage === 'string' ? ch.errorMessage.trim() : '';
       const fallbackConvErr = (!rawErr && !promptFeedback && role === 'model' && !ch.thought && !streamingId && convStatus === 'error' && i > lastUserIdx && !(ch.text || '').trim() && !hasLaterOutput)
@@ -15876,7 +16306,8 @@
         errorMessage = '';
       }
       const statusOkForChunk = (convStatus !== 'error' && convStatus !== 'cancel') || (!!runningSigVal && i > lastUserIdx);
-      const isStreaming = !errorMessage && !promptFeedback && !findChunkQo(ch) && statusOkForChunk
+      const hasTerminalFinishReason = !isChunkGenerating(ch) && Number(findChunkQo(ch)?.val?.finishReason ?? 0) > 0;
+      const isStreaming = !errorMessage && !promptFeedback && !hasTerminalFinishReason && statusOkForChunk
         && (id === streamingId || (isRunning && (isChunkGenerating(ch) || (role === 'model' && i > lastUserIdx && !hasLaterOutput))));
       if (role === 'model' && i > lastUserIdx && ((ch.text || '').trim().length > 0 || errorMessage || promptFeedback)) {
         userPendingSendUntilTs = 0;
@@ -16583,6 +17014,7 @@
 
   let pinnedToBottom = true;
   let syncPending = false;
+  let syncDeferredByInteract = false;
   let lastStreamSync = 0;
   let streamTimer = null;
   let activeChatPath = '';
@@ -16640,8 +17072,21 @@
     measuredCollapseHeights.set(getCollapseHeightCacheKey(item.turnId, allCodeCollapsed), h);
   }
 
-  function estimateMarkdownWithCollapse(rawText, isCollapsed) {
-    const wrapCols = getApproxWrapCols(7.8, 28);
+  function getEffectiveTurnFontPx(role) {
+    if (typeof tmLayout === 'object' && tmLayout) {
+      const direct = Number(role === 'user' ? tmLayout.userFontSizePx : tmLayout.modelFontSizePx);
+      if (Number.isFinite(direct) && direct >= 10 && direct <= 40) return direct;
+    }
+    const cssVar = role === 'user' ? '--ais-user-font-size' : '--ais-model-font-size';
+    const raw = document.documentElement?.style?.getPropertyValue(cssVar);
+    const n = raw ? parseFloat(raw) : 14;
+    return Number.isFinite(n) && n >= 10 && n <= 40 ? n : 14;
+  }
+
+  function estimateMarkdownWithCollapse(rawText, isCollapsed, fontPx = 14) {
+    const charPx = Math.max(5, fontPx * 0.56);
+    const wrapCols = getApproxWrapCols(charPx, 28);
+    const codeCols = getApproxWrapCols(charPx * 0.96, 44);
     const lines = String(rawText || '').split('\n');
     let visibleLines = 0;
     let codeBlocks = 0;
@@ -16655,7 +17100,7 @@
           inFence = true;
           curFenceLines = 0;
           codeBlocks++;
-          blockOverhead += 52;
+          blockOverhead += 56;
         } else {
           inFence = false;
           if (!isCollapsed) visibleLines += curFenceLines;
@@ -16664,7 +17109,7 @@
         continue;
       }
       if (inFence) {
-        curFenceLines++;
+        curFenceLines += Math.max(1, Math.ceil(line.length / codeCols));
       } else {
         visibleLines += Math.max(1, Math.ceil(line.length / wrapCols));
       }
@@ -16709,7 +17154,9 @@
       const cachedH = measuredCollapseHeights.get(getCollapseHeightCacheKey(t.turnId, allCodeCollapsed));
       if (cachedH > 0) return cachedH;
     }
-    const wrapCols = getApproxWrapCols(7.8, 28);
+    const fontPx = getEffectiveTurnFontPx(t.role);
+    const lineH = Math.max(15, Math.round(fontPx * 1.5));
+    const wrapCols = getApproxWrapCols(Math.max(5, fontPx * 0.56), 28);
     const rawLines = rawText.split('\n');
     let estLines = 0;
     for (let i = 0; i < rawLines.length; i++) {
@@ -16717,7 +17164,7 @@
     }
     if (isEdit) {
       const editLines = Math.max(1, Math.min(20, estLines));
-      return (t.showAuthorLabel ? 36 : 0) + Math.min(420, editLines * 21) + 76 + (t.isVirtualFile ? 0 : attH);
+      return (t.showAuthorLabel ? 36 : 0) + Math.min(420, editLines * lineH) + 76 + (t.isVirtualFile ? 0 : attH);
     }
     const gndExtraH = (t.groundingData?.sources?.length ? (56 + t.groundingData.sources.length * 24) : 0)
       + (t.groundingData?.searchQueries?.length ? 128 : 0)
@@ -16729,14 +17176,14 @@
     }
     if (t.isThought && !expandedThoughts.has(t.turnId)) return (t.showAuthorLabel ? 36 : 0) + 128 + attH;
     if (hasCodeFence) {
-      const { visibleLines, blockOverhead } = estimateMarkdownWithCollapse(rawText, allCodeCollapsed);
-      return Math.max(68, (t.showAuthorLabel ? 36 : 0) + 32 + attH + gndExtraH + blockOverhead + visibleLines * 21);
+      const { visibleLines, blockOverhead } = estimateMarkdownWithCollapse(rawText, allCodeCollapsed, fontPx);
+      return Math.max(68, (t.showAuthorLabel ? 36 : 0) + 32 + attH + gndExtraH + blockOverhead + visibleLines * lineH);
     }
     const len = (t.text || '').length;
     if (len > PREWARM_MAX_CHARS) {
-      return (t.showAuthorLabel ? 36 : 0) + 52 + attH + gndExtraH + estimateMegaSliceHeight(t.text || '');
+      return (t.showAuthorLabel ? 36 : 0) + 52 + attH + gndExtraH + estimateMegaSliceHeight(t.text || '', wrapCols, lineH);
     }
-    return Math.max(68, (t.showAuthorLabel ? 36 : 0) + 38 + attH + gndExtraH + estLines * 21);
+    return Math.max(68, (t.showAuthorLabel ? 36 : 0) + 38 + attH + gndExtraH + estLines * lineH);
   }
 
   function recomputeOffsets() {
@@ -16810,10 +17257,14 @@
       const pf = t.promptFeedback;
       const pfSig = pf ? `${pf.finishReason}:${pf.title}:${pf.ratings.length}:${pf.finishMessage.length}` : '0';
       const hasCodeFence = !t.isFileTurn && (!t.chunkType || t.chunkType === 'text') && textHasCodeFence(t.text);
-      const grpSig = t.mediaGroupItems ? t.mediaGroupItems.map((g) => g.turnId).join(',') : '';
-      const newSig = `${t.role}:${t.chunkType || 'text'}:${grpSig}:${t.isThought ? 1 : 0}:${t.isFileTurn ? 1 : 0}:${t.isVirtualFile ? 1 : 0}:${t.isSyntheticLoader ? 1 : 0}:${t.convRunning ? 1 : 0}:${isThoughtExp ? 1 : 0}:${t.thinkingBudget ?? ''}:${t.showAuthorLabel ? 1 : 0}:${t.showTurnSeparator ? 1 : 0}:${t.isLastTurn ? 1 : 0}:${t.text.length}:${t.text.slice(-24)}:${t.isStreaming ? 1 : 0}:${t.errorMessage || ''}:${pfSig}:${isEditing ? 1 : 0}:${hasCodeFence && allCodeCollapsed ? 1 : 0}:${ngCssSig}:${attSig}:${gndSig}:${citSig}:${ceSig}:${fnSig}:${taSig}:${runDurStr}`;
+      const grpSig = t.mediaGroupItems ? t.mediaGroupItems.map((g) => `${g.turnId}:${g.kind}:${g.isBg ? 1 : 0}:${g.label || ''}`).join(',') : '';
+      const newSig = `${t.role}:${t.chunkType || 'text'}:${grpSig}:${t.isThought ? 1 : 0}:${t.isFileTurn ? 1 : 0}:${t.isVirtualFile ? 1 : 0}:${t.isSyntheticLoader ? 1 : 0}:${isThoughtExp ? 1 : 0}:${t.thinkingBudget ?? ''}:${t.showAuthorLabel ? 1 : 0}:${t.showTurnSeparator ? 1 : 0}:${t.text.length}:${t.text.slice(-24)}:${t.isStreaming ? 1 : 0}:${t.errorMessage || ''}:${pfSig}:${isEditing ? 1 : 0}:${hasCodeFence && allCodeCollapsed ? 1 : 0}:${ngCssSig}:${attSig}:${gndSig}:${citSig}:${ceSig}:${fnSig}:${taSig}:${runDurStr}`;
 
-      const preservedHeight = (prev && prev.measured && prev.sig === newSig) ? prev.height : estimateItemHeight(t);
+      const keepPrevHeight = !!(prev && prev.measured && (
+        prev.sig === newSig ||
+        ((t.isStreaming || prev.isStreaming) && prev.role === t.role && prev.isThought === t.isThought && editingTurnId !== key)
+      ));
+      const preservedHeight = keepPrevHeight ? prev.height : estimateItemHeight(t);
       if (prev && prev.sig !== newSig && !t.isStreaming) domCache.delete(key);
 
       const item = {
@@ -16848,7 +17299,7 @@
         citations: t.citations || [],
         sig: newSig,
         height: preservedHeight,
-        measured: !!(prev && prev.measured && prev.sig === newSig),
+        measured: keepPrevHeight,
         offset: 0,
       };
       itemIndexByKey.set(key, nextItems.length);
@@ -16864,7 +17315,7 @@
 
   function scheduleIdlePrewarm() {
     if (prewarmIdleId) { NATIVE_CIC(prewarmIdleId); prewarmIdleId = null; }
-    if (!fastEnabled || !virtualItems.length) return;
+    if (!fastEnabled || !virtualItems.length || getActiveConvInfo()?.isRunning) return;
     // Prewarm bottom-to-top so scrolling up hits cached turns immediately
     prewarmCursor = virtualItems.length - 1;
 
@@ -16928,14 +17379,23 @@
           const delta = newH - oldH;
           if (!pinnedToBottom && !sbDragging) {
             if (item.offset + oldH <= curScrollTop + 2) shiftAbove += delta;
-            else if (slot?.megaCtrl?.consumeAboveShift) shiftAbove += slot.megaCtrl.consumeAboveShift();
+            else if (slot?.megaCtrl?.consumeAboveShift) {
+              const dMega = slot.megaCtrl.consumeAboveShift();
+              if (!item.isStreaming) shiftAbove += dMega;
+            }
+          } else if (slot?.megaCtrl?.consumeAboveShift) {
+            slot.megaCtrl.consumeAboveShift();
           }
           item.height = newH;
           item.measured = true;
           recordMeasuredCollapseHeight(item, newH);
           changed = true;
-        } else if (!pinnedToBottom && !sbDragging && slot?.megaCtrl?.consumeAboveShift) {
-          shiftAbove += slot.megaCtrl.consumeAboveShift();
+        } else {
+          if (newH > 12) item.measured = true;
+          if (slot?.megaCtrl?.consumeAboveShift) {
+            const dMega = slot.megaCtrl.consumeAboveShift();
+            if (!pinnedToBottom && !sbDragging && !item.isStreaming) shiftAbove += dMega;
+          }
         }
       }
 
@@ -16982,12 +17442,12 @@
         }
         const pinNow = !sbDragging && canAutoPin();
         const maxEffScroll = Math.max(0, effScrollH - clientH);
-        let targetScroll = null;
+        /* ais-ro-no-drag-fight */
         if (sbDragging) {
-          if (sbDragEdgeLock === 'top') targetScroll = 0;
-          else if (sbDragEdgeLock === 'bottom') targetScroll = maxEffScroll;
-          else targetScroll = computeScrollTopFromHandle(sbHandleTop, sbDragMinTop, sbDragMaxTop, effScrollH, clientH, trackHNow);
-        } else if (pinNow) {
+          return;
+        }
+        let targetScroll = null;
+        if (pinNow) {
           targetScroll = maxEffScroll;
         } else if (shiftAbove !== 0) {
           targetScroll = curScrollTop + shiftAbove;
@@ -16997,9 +17457,9 @@
           : Math.max(0, Math.min(maxEffScroll, curScrollTop));
 
         if (targetScroll !== null) {
-          markProgrammaticScroll();
+          markProgrammaticScroll(200);
           scrollerEl.scrollTop = appliedTop;
-          prevScrollerTop = appliedTop;
+          prevScrollerTop = scrollerEl.scrollTop;
         }
         updateScrollbarLayout(true, appliedTop, effScrollH, clientH);
         if (!isScrollingFast || Math.abs(appliedTop - lastRenderedVirtTop) > 200) {
@@ -17014,6 +17474,11 @@
     if (cached && cached.sig === it.sig) {
       domCache.delete(it.key);
       domCache.set(it.key, cached);
+      const tEl = cached.el?.firstElementChild;
+      if (tEl?.__aisRefs && tEl.__aisRefs.lastConvRunning !== !!it.convRunning) {
+        tEl.__aisItem = it;
+        syncTurnActionButtons(tEl.__aisRefs, it, editingTurnId === it.turnId);
+      }
       return cached;
     }
 
@@ -17023,7 +17488,7 @@
     const turnDom = buildExactTurnDom(it);
     el.appendChild(turnDom);
 
-    const entry = { el, sig: it.sig, megaCtrl: turnDom.__aisMegaCtrl || null };
+    const entry = { el, sig: it.sig, megaCtrl: turnDom.__aisMegaCtrl || null, dirtyMeasure: true };
     if (domCache.size >= MAX_DOM_CACHE) {
       const oldest = domCache.keys().next().value;
       if (!mountedSlots.has(oldest)) domCache.delete(oldest);
@@ -17039,15 +17504,19 @@
     if (isReconcilingSlots || !scrollerEl || !virtualItems.length || !mountedSlots.size) return false;
     isReconcilingSlots = true;
     try {
+      /* ais-fast-reconcile-dirty-only */
       const reads = [];
       for (const [k, slot] of mountedSlots.entries()) {
         const idx = itemIndexByKey.get(k);
         if (idx === undefined) continue;
         const item = virtualItems[idx];
+        if (!slot.dirtyMeasure && item.measured && !slot.megaCtrl) continue;
+        slot.dirtyMeasure = false;
         const megaShifted = !!(slot.megaCtrl?.syncOffsetsFromDom && slot.megaCtrl.syncOffsetsFromDom(slot.el));
         const realH = Math.round(slot.el.offsetHeight || 0);
         reads.push({ idx, item, slot, realH, megaShifted });
       }
+      if (!reads.length) return false;
       let changed = false;
       let shiftAbove = 0;
       const syncMega = [];
@@ -17058,7 +17527,10 @@
           const oldH = item.height;
           if (adjustScroll && !pinnedToBottom && !sbDragging) {
             if (item.offset + oldH <= curScrollTop + 2) shiftAbove += realH - oldH;
-            else if (slot.megaCtrl?.consumeAboveShift) shiftAbove += slot.megaCtrl.consumeAboveShift();
+            else if (slot.megaCtrl?.consumeAboveShift) {
+              const dMega = slot.megaCtrl.consumeAboveShift();
+              if (!item.isStreaming) shiftAbove += dMega;
+            }
           } else if (slot.megaCtrl?.consumeAboveShift) {
             slot.megaCtrl.consumeAboveShift();
           }
@@ -17066,15 +17538,17 @@
           item.measured = true;
           recordMeasuredCollapseHeight(item, realH);
           changed = true;
-        } else if (adjustScroll && !pinnedToBottom && !sbDragging && slot.megaCtrl?.consumeAboveShift) {
-          shiftAbove += slot.megaCtrl.consumeAboveShift();
+        } else {
+          if (realH > 12) item.measured = true;
+          if (slot.megaCtrl?.consumeAboveShift) {
+            const dMega = slot.megaCtrl.consumeAboveShift();
+            if (adjustScroll && !pinnedToBottom && !sbDragging && !item.isStreaming) shiftAbove += dMega;
+          }
         }
       }
       if (!changed && syncMega.length === 0) return false;
 
       if (changed) {
-        const preExtraBelow = Math.max(0, (scrollerEl.scrollHeight || 0) - totalTrackHeight);
-        cachedExtraBelowTrack = preExtraBelow;
         recomputeOffsets();
         for (const [k, s] of mountedSlots.entries()) {
           const sIdx = itemIndexByKey.get(k);
@@ -17086,6 +17560,7 @@
             }
           }
         }
+        cachedExtraBelowTrack = Math.max(0, Math.min(120, (scrollerEl.scrollHeight || 0) - totalTrackHeight));
       }
 
       const maxEffScroll = Math.max(0, (totalTrackHeight + cachedExtraBelowTrack) - clientH);
@@ -17093,14 +17568,14 @@
       if (adjustScroll && !sbDragging) {
         if (canAutoPin()) {
           nextTop = maxEffScroll;
-          markProgrammaticScroll();
+          markProgrammaticScroll(200);
           scrollerEl.scrollTop = nextTop;
-          prevScrollerTop = nextTop;
+          prevScrollerTop = scrollerEl.scrollTop;
         } else if (shiftAbove !== 0) {
           nextTop = Math.max(0, Math.min(maxEffScroll, curScrollTop + shiftAbove));
-          markProgrammaticScroll();
+          markProgrammaticScroll(200);
           scrollerEl.scrollTop = nextTop;
-          prevScrollerTop = nextTop;
+          prevScrollerTop = scrollerEl.scrollTop;
         }
       }
 
@@ -17306,8 +17781,15 @@
               existing.el.replaceChildren(nextDom);
             }
             existing.sig = it.sig;
+            existing.dirtyMeasure = true;
             domCache.set(key, existing);
             anyMegaChanged = true;
+          }
+        } else {
+          const curTurnEl = existing.el.firstElementChild;
+          if (curTurnEl?.__aisRefs && curTurnEl.__aisRefs.lastConvRunning !== !!it.convRunning) {
+            curTurnEl.__aisItem = it;
+            syncTurnActionButtons(curTurnEl.__aisRefs, it, editingTurnId === it.turnId);
           }
         }
         if (existing.megaCtrl) {
@@ -18216,6 +18698,10 @@
           prevScrollerTop = botTop;
         }
         updateScrollbarLayout(true, prevScrollerTop, postH, clientHNow);
+        if (syncDeferredByInteract) {
+          syncDeferredByInteract = false;
+          scheduleSync(true);
+        }
       };
 
       if (grabFromCenter) applyHandleDrag(startY);
@@ -18378,7 +18864,13 @@
       }
       const dist = realScrollH - curTop - vh;
       const wheelBlocked = (now - lastWheelUpTs) < 350;
-      pinnedToBottom = isProg ? pinnedToBottom : (!scrolledUp && !wheelBlocked && dist < 16);
+      if (!isProg && !sbDragging) {
+        if (scrolledUp || wheelBlocked) {
+          pinnedToBottom = false;
+        } else if (dist < 36) {
+          pinnedToBottom = true;
+        }
+      }
       const nextScrolledAttr = curTop > 4 ? '1' : '0';
       if (nextScrolledAttr !== lastScrolledAttr) {
         lastScrolledAttr = nextScrolledAttr;
@@ -18479,6 +18971,7 @@
       pendingRunStartMs = 0;
       ensureRunTimerTicker(null);
       loadContextFilterStateForRoute?.(activeChatPath);
+      loadGenMediaRegistryForRoute?.(activeChatPath);
       domCache.clear();
       for (const slot of mountedSlots.values()) {
         ro?.unobserve(slot.el);
@@ -18496,8 +18989,11 @@
     try { scheduleHeaderTokenSync?.(); } catch (_) {}
     if (!fastEnabled || !document.body?.classList.contains('ais-fast-active')) return;
     if (!ensureFastSessionDom()) return;
+    /* ais-single-pass-sync */
     ensureScrollbarViewportObserver();
-    syncScrollbarViewportBounds();
+    if (!cachedViewportH || !services.isRunningSig?.()) {
+      syncScrollbarViewportBounds();
+    }
 
     lastSlotLayoutWidth = getTrackLayoutWidth();
     if (document.documentElement?.classList?.contains('ais-custom-theme')) {
@@ -18506,38 +19002,41 @@
       document.body?.classList?.toggle('ais-custom-light', document.documentElement.classList.contains('ais-custom-light'));
     }
     rebuildVirtualItems(true);
-    const liveClientH = scrollerEl?.clientHeight || 0;
-    const clientH = liveClientH > 50 ? (cachedViewportH = liveClientH) : (cachedViewportH || 770);
-    const initScrollH = Math.max(totalTrackHeight, scrollerEl?.scrollHeight || 0);
-    cachedExtraBelowTrack = Math.max(0, initScrollH - totalTrackHeight);
-    const initTop = (scrollerEl && canAutoPin()) ? Math.max(0, initScrollH - clientH) : (scrollerEl?.scrollTop || 0);
+    const clientH = cachedViewportH > 50 ? cachedViewportH : ((cachedViewportH = scrollerEl?.clientHeight || 0) || 770);
+    const initScrollH = totalTrackHeight + cachedExtraBelowTrack;
+    const initTop = (scrollerEl && canAutoPin()) ? Math.max(0, initScrollH - clientH) : prevScrollerTop;
 
     if (scrollerEl && canAutoPin()) {
-      markProgrammaticScroll();
+      markProgrammaticScroll(200);
       scrollerEl.scrollTop = initTop;
-      prevScrollerTop = initTop;
+      prevScrollerTop = scrollerEl.scrollTop;
     }
-    const afterPinTop = (scrollerEl && !canAutoPin()) ? (scrollerEl.scrollTop || 0) : initTop;
-    renderVirtualWindow(afterPinTop, clientH);
+    const afterPinTop = (scrollerEl && !canAutoPin()) ? prevScrollerTop : (scrollerEl?.scrollTop ?? initTop);
+    renderVirtualWindow(afterPinTop, clientH, 0, 0, true);
 
-    // Synchronous single-pass measure of newly mounted slots prevents frame-1 overlap before paint
+    // Synchronous single-pass measure of newly mounted/dirty slots only
     const didMeasureHeights = reconcileMountedSlotHeights(afterPinTop, clientH, false);
+    if (scrollerEl) {
+      cachedExtraBelowTrack = Math.max(0, Math.min(120, (scrollerEl.scrollHeight || 0) - totalTrackHeight));
+    }
     const effPostMeasureH = totalTrackHeight + cachedExtraBelowTrack;
     const maxPostTop = Math.max(0, effPostMeasureH - clientH);
     let finalScrollTop = (scrollerEl && !didMeasureHeights) ? afterPinTop : Math.min(maxPostTop, afterPinTop);
 
     if (scrollerEl && canAutoPin()) {
       finalScrollTop = maxPostTop;
-      markProgrammaticScroll();
+      markProgrammaticScroll(200);
       scrollerEl.scrollTop = finalScrollTop;
+      finalScrollTop = scrollerEl.scrollTop;
       prevScrollerTop = finalScrollTop;
     }
     if (didMeasureHeights) {
       renderVirtualWindow(finalScrollTop, clientH, 0, 0, true);
       if (scrollerEl && canAutoPin()) {
         finalScrollTop = Math.max(0, (totalTrackHeight + cachedExtraBelowTrack) - clientH);
-        markProgrammaticScroll();
+        markProgrammaticScroll(200);
         scrollerEl.scrollTop = finalScrollTop;
+        finalScrollTop = scrollerEl.scrollTop;
         prevScrollerTop = finalScrollTop;
       }
     }
@@ -18556,11 +19055,26 @@
   let syncRafFallbackTimer = 0;
 
   function scheduleSync(immediate = false) {
+    /* ais-defer-sync-on-drag */
     if (immediate) {
+      syncDeferredByInteract = false;
       syncPending = false;
       if (syncRafFallbackTimer) { NATIVE_CT(syncRafFallbackTimer); syncRafFallbackTimer = 0; }
       if (streamTimer) { NATIVE_CT(streamTimer); streamTimer = null; }
       performSync();
+      return;
+    }
+    if (sbDragging) {
+      syncDeferredByInteract = true;
+      return;
+    }
+    if (!pinnedToBottom && (performance.now() - activeFastScrollTs < 180)) {
+      if (!streamTimer) {
+        streamTimer = NATIVE_ST(() => {
+          streamTimer = null;
+          scheduleSync(false);
+        }, 180);
+      }
       return;
     }
     if (syncPending) return;
@@ -24683,7 +25197,7 @@ RULES:
     let lastUserIdx = -1;
     for (let i = ids.length - 1; i >= 0; i--) {
       const chU = entities.get(ids[i]);
-      if (chU?.role === 'user' && !chU?.aisGeneratedImage && !chU?.aisGeneratedBg && !chU?.aisGeneratedAudio) { lastUserIdx = i; break; }
+      if (chU?.role === 'user' && !isGeneratedMediaChunk(chU)) { lastUserIdx = i; break; }
     }
     for (let i = ids.length - 1; i > lastUserIdx; i--) {
       const id = ids[i];
@@ -25845,7 +26359,8 @@ RULES:
         }
 
         if (ttsStore.insertChatAudio && typeof insertGeneratedAudioTurn === 'function') {
-          const safeName = String(title || 'voice').replace(/[^a-z0-9а-яё_-]+/gi, '_').slice(0, 42) + '.wav';
+          const slug = String(title || 'voice').replace(/[^a-z0-9а-яё_-]+/gi, '_').replace(/^_+|_+$/g, '').slice(0, 38) || 'voice';
+          const safeName = (/^ais_voice_/i.test(slug) ? slug : `ais_voice_${slug}`) + '.wav';
           const stillStreamingLive = !!(streamScheduledAudio && msLeft > 60 && !ttsPlayerState.userPaused);
           const finishedLivePlayback = !!(streamScheduledAudio && msLeft <= 60);
           const wantAutoPlay = !!(ttsStore.autoPlayChatAudio && !ttsPlayerState.userPaused && (stillStreamingLive || !finishedLivePlayback));
@@ -28743,11 +29258,23 @@ STRICT RULES:
         insertAt = anchorIdx + 1;
         while (insertAt < nextIds.length) {
           const sib = nextEntities.get(nextIds[insertAt]);
-          if (sib && getChunkType(sib) === 'image' && (sib.aisGeneratedImage || sib.aisGeneratedBg)) insertAt++;
+          if (sib && getChunkType(sib) === 'image' && isGeneratedMediaChunk(sib)) insertAt++;
           else break;
         }
       }
     }
+
+    const anchorInfoImg = computePrevTextAnchorForInsert(nextEntities, nextIds, insertAt, 'image');
+    upsertGenMediaRecord({
+      id: newId,
+      driveId: '',
+      kind: 'image',
+      isBg,
+      label: '',
+      fileName,
+      prevTextFp: anchorInfoImg.prevTextFp,
+      offsetInAnchor: anchorInfoImg.offsetInAnchor,
+    }, true);
 
     nextEntities.set(newId, chunkEntity);
     nextIds.splice(insertAt, 0, newId);
@@ -30477,7 +31004,7 @@ STRICT RULES:
 
   function createSystemBackupBarDom(compact = false) {
     const bar = document.createElement('div');
-    bar.className = 'ais-sys-backup-bar';
+    bar.className = `ais-sys-backup-bar${compact ? ' is-compact' : ''}`;
     bar.setAttribute('data-ais-sys-backup', '1');
     bar.style.flexShrink = '0';
     bar.style.order = '99';
@@ -30488,27 +31015,31 @@ STRICT RULES:
       bar.appendChild(lbl);
     }
 
+    const row = document.createElement('div');
+    row.className = 'ais-backup-btn-row';
+
     const btnMd = document.createElement('button');
     btnMd.type = 'button';
     btnMd.className = 'ais-tts-sbtn is-sm';
-    btnMd.textContent = compact ? '📄 Prompts (.md)' : '📄 Save Prompts (.md)';
+    btnMd.textContent = compact ? '📄 .md' : '📄 Save .md';
     btnMd.title = 'Download only System Instructions combined into a single Markdown file';
     btnMd.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); exportSystemPromptsMarkdownFile(); });
 
     const btnZip = document.createElement('button');
     btnZip.type = 'button';
     btnZip.className = 'ais-tts-sbtn is-sm is-primary';
-    btnZip.textContent = compact ? '🗂 ZIP (Prompts)' : '🗂 ZIP (Prompts + JSON)';
+    btnZip.textContent = compact ? '🗂 ZIP' : '🗂 Save ZIP';
     btnZip.title = 'Download a ZIP containing only System Instructions (each as its own file + JSON)';
     btnZip.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); exportSystemPromptsZipFile(); });
 
-    bar.append(btnMd, btnZip);
+    row.append(btnMd, btnZip);
+    bar.appendChild(row);
     return bar;
   }
 
   function createModularBackupBarDom(compact = false) {
     const bar = document.createElement('div');
-    bar.className = 'ais-sys-backup-bar ais-mod-backup-bar';
+    bar.className = `ais-sys-backup-bar ais-mod-backup-bar${compact ? ' is-compact' : ''}`;
     bar.setAttribute('data-ais-mod-backup', '1');
     if (!compact) {
       const lbl = document.createElement('span');
@@ -30517,21 +31048,25 @@ STRICT RULES:
       bar.appendChild(lbl);
     }
 
+    const row = document.createElement('div');
+    row.className = 'ais-backup-btn-row';
+
     const btnMd = document.createElement('button');
     btnMd.type = 'button';
     btnMd.className = 'ais-tts-sbtn is-sm';
-    btnMd.textContent = compact ? '🧩 Modules (.md)' : '🧩 Save Modules (.md)';
+    btnMd.textContent = compact ? '🧩 .md' : '🧩 Save .md';
     btnMd.title = 'Download only Modular Tail Prompts combined into one Markdown file';
     btnMd.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); exportModularPromptsMarkdownFile(); });
 
     const btnZip = document.createElement('button');
     btnZip.type = 'button';
     btnZip.className = 'ais-tts-sbtn is-sm is-primary';
-    btnZip.textContent = compact ? '🗂 ZIP (Modules)' : '🗂 ZIP (Modules + JSON)';
+    btnZip.textContent = compact ? '🗂 ZIP' : '🗂 Save ZIP';
     btnZip.title = 'Download a ZIP containing only Modular Tail Prompts (each module + JSON)';
     btnZip.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); exportModularPromptsZipFile(); });
 
-    bar.append(btnMd, btnZip);
+    row.append(btnMd, btnZip);
+    bar.appendChild(row);
     return bar;
   }
 
@@ -31209,7 +31744,7 @@ STRICT RULES:
         while (insertAt < nextIds.length) {
           const sib = nextEntities.get(nextIds[insertAt]);
           const sibT = sib ? getChunkType(sib) : '';
-          if (sib && ((sibT === 'image' && (sib.aisGeneratedImage || sib.aisGeneratedBg)) || (sibT === 'audio' && sib.aisGeneratedAudio))) {
+          if (sib && (sibT === 'image' || sibT === 'audio') && isGeneratedMediaChunk(sib)) {
             insertAt++;
           } else {
             break;
@@ -31217,6 +31752,18 @@ STRICT RULES:
         }
       }
     }
+
+    const anchorInfoAud = computePrevTextAnchorForInsert(nextEntities, nextIds, insertAt, 'audio');
+    upsertGenMediaRecord({
+      id: newId,
+      driveId: '',
+      kind: 'audio',
+      isBg: false,
+      label: audioTitle,
+      fileName: fname,
+      prevTextFp: anchorInfoAud.prevTextFp,
+      offsetInAnchor: anchorInfoAud.offsetInAnchor,
+    }, true);
 
     nextEntities.set(newId, chunkEntity);
     nextIds.splice(insertAt, 0, newId);
@@ -32456,15 +33003,20 @@ STRICT RULES:
   }
 
   function scheduleHeaderTokenSync(immediate = false) {
-    if (hdrTokSyncTimer) { NATIVE_CT(hdrTokSyncTimer); hdrTokSyncTimer = 0; }
+    /* ais-throttle-hdr-tok-stream */
+    if (sbDragging && !immediate) return;
     if (immediate) {
+      if (hdrTokSyncTimer) { NATIVE_CT(hdrTokSyncTimer); hdrTokSyncTimer = 0; }
       syncHeaderTokenCounter();
       return;
     }
+    const isStreamingNow = !!(services.isRunningSig?.() || (userPendingSendUntilTs && Date.now() < userPendingSendUntilTs));
+    if (isStreamingNow && hdrTokSyncTimer) return;
+    if (hdrTokSyncTimer) { NATIVE_CT(hdrTokSyncTimer); hdrTokSyncTimer = 0; }
     hdrTokSyncTimer = NATIVE_ST(() => {
       hdrTokSyncTimer = 0;
-      syncHeaderTokenCounter();
-    }, 65);
+      if (!sbDragging) syncHeaderTokenCounter();
+    }, isStreamingNow ? 900 : 65);
   }
 
   function refreshAllContextVisuals() {
@@ -34493,6 +35045,15 @@ STRICT RULES:
         margin-bottom: 6px !important;
       }
       html.ais-has-site-bg ms-prompt-box,
+      html.ais-has-site-bg ms-chunk-editor footer,
+      html.ais-has-site-bg section.chunk-editor-main footer,
+      html.ais-has-site-bg .prompt-input-wrapper-container,
+      html.ais-has-site-bg .prompt-input-wrapper {
+        background: transparent !important;
+        background-color: transparent !important;
+        background-image: none !important;
+        box-shadow: none !important;
+      }
       html.ais-has-site-bg ms-prompt-box .prompt-box-container {
         background-color: ${hexToRgba(surface, 0.96)} !important;
       }
