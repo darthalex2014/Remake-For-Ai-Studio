@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Remake for AI Studio
 // @namespace    https://github.com/darthalex2014/Remake-For-Ai-Studio
-// @version      1.0.2
+// @version      1.0.3
 // @description  60-FPS virtualized native chat engine for Google AI Studio with Speech Studio & AI Script Director (TTS), Auto-Voice, Context Manager (filters, code compression & bulk delete), Markdown export/import, Optical PDF, and custom themes
 // @author       WyccStreams aka Alex(GoD) aka darthalex2014
 // @copyright    2026, WyccStreams aka Alex(GoD) aka darthalex2014
@@ -6178,11 +6178,11 @@
     protoUriMethod: 'qg',
     entityKeys: {
       type: 'Cb',
-      status: 'Ec',
+      status: 'Fc',
       parts: 'gj',
-      feedback: 'Eo',
-      edited: 'uD',
-      genFlag: 'Qj',
+      feedback: 'Fo',
+      edited: 'yD',
+      genFlag: 'Rj',
       drive: 'wb',
       imageInline: 'Tk',
       imageUrlAlt: 'af',
@@ -6198,6 +6198,18 @@
       toolAct: 'Oc',
       b64: 'uc',
       dataUrl: 'ud',
+    },
+    convKeys: {
+      stream: 'Hl',
+      kx: 'ky',
+      em: 'pQ',
+      settings: 'La',
+      ctrlState: 'F',
+      convList: 'oc',
+      ctrlEa: 'ea',
+      ctrlWda: 'Wda',
+      sendMethod: 'zk',
+      sendParam: 'Jc',
     },
   };
 
@@ -6255,9 +6267,20 @@
     if (!ch || typeof ch !== 'object') return undefined;
     const sk = services.entityKeys.status;
     if (sk && typeof ch[sk] === 'number') return ch[sk];
+    if (typeof ch.Fc === 'number') return ch.Fc;
     if (typeof ch.Ec === 'number') return ch.Ec;
     if (typeof ch.Ac === 'number') return ch.Ac;
     return undefined;
+  }
+
+  function getChunkGenFlagKey() {
+    return services.entityKeys.genFlag || 'Rj';
+  }
+
+  function isChunkGenerating(ch) {
+    if (!ch || typeof ch !== 'object') return false;
+    const gk = services.entityKeys.genFlag;
+    return Boolean((gk && ch[gk]) || ch.Rj || ch.Qj || ch.Oj || ch.incomplete);
   }
 
   function getChunkParts(ch) {
@@ -6276,7 +6299,87 @@
   function isChunkEdited(ch) {
     if (!ch || typeof ch !== 'object') return false;
     const ek = services.entityKeys.edited;
-    return Boolean((ek && ch[ek]) || ch.uD || ch.CC || ch.vC);
+    return Boolean((ek && ch[ek]) || ch.yD || ch.uD || ch.CC || ch.vC);
+  }
+
+  function extractKeysFromSendAndApb(sendSrc, apbSrc) {
+    const ek = services.entityKeys;
+    const ck = services.convKeys;
+    if (typeof sendSrc === 'string' && sendSrc) {
+      const mObj = sendSrc.match(/(\w+):"text",(\w+):!0,role:"model",text:"",timestamp:Date\.now\(\),tokenCount:0,(\w+):1/);
+      if (mObj) {
+        ek.type = mObj[1];
+        ek.genFlag = mObj[2];
+        antiDelGenKey = mObj[2];
+        ek.status = mObj[3];
+      }
+      const mConv = sendSrc.match(/(\w+)\.(\w+)\.set\(\[\.\.\.\1\.\2\(\),\w+\]\),\1\.(\w+)\.set\(\w+\),\1\.(\w+)\.set\(void 0\),\1\.(\w+)\.set\(\w+\)/);
+      if (mConv) {
+        ck.stream = mConv[3];
+        ck.em = mConv[4];
+        ck.kx = mConv[5];
+      }
+      const mParam = sendSrc.match(/var\s+\w+=a\.(\w+);if\(\w+&&!\w+\.\w+\(\)\)/);
+      if (mParam) ck.sendParam = mParam[1];
+    }
+    if (typeof apbSrc === 'string' && apbSrc) {
+      const mFo = apbSrc.match(/a\.(\w+)\.(\w+)\(\)\[\w+\]/);
+      if (mFo) {
+        ck.ctrlState = mFo[1];
+        ck.convList = mFo[2];
+      }
+      const mEaWda = apbSrc.match(/_\.\w+\(a\.(\w+)\);a\.(\w+)\(/);
+      if (mEaWda) {
+        ck.ctrlEa = mEaWda[1];
+        ck.ctrlWda = mEaWda[2];
+      }
+      const mSet = apbSrc.match(/\w+\.(\w+)\.model\(\)/);
+      if (mSet) ck.settings = mSet[1];
+      const mStr = apbSrc.match(/\w+\.(\w+)\(\)\)!=null\?\w+:""\);\w+=\w+\.findIndex/);
+      if (mStr) ck.stream = mStr[1];
+    }
+  }
+
+  function isValidChatCtrl(v) {
+    if (!v || typeof v !== 'object' || v === window) return false;
+    try {
+      if (v instanceof Node || v.window === v) return false;
+      const st = findCtrlStateHolder(v);
+      if (!st || v === st) return false;
+      const ck = services.convKeys || {};
+      if (ck.ctrlState && v[ck.ctrlState] !== st) {
+        if (!(v[ck.ctrlState] && typeof v[ck.ctrlState].entities === 'function' && findConversationsSig(v[ck.ctrlState]))) return false;
+      }
+      if (ck.ctrlWda && typeof v[ck.ctrlWda] !== 'function') return false;
+      if (ck.ctrlEa && (!v[ck.ctrlEa] || typeof v[ck.ctrlEa] !== 'object')) return false;
+      if (services.chatCtrlCls && v instanceof services.chatCtrlCls) return true;
+      const ctorStr = Function.prototype.toString.call(v.constructor);
+      if (ctorStr.includes('Branch failed during proto generation:')) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function ensureValidChatCtrl() {
+    if (isValidChatCtrl(services.chatCtrl)) return services.chatCtrl;
+    services.chatCtrl = null;
+    if (services.chatCtrlCls) {
+      const inst = findSvcViaInjector(services.chatCtrlCls, isValidChatCtrl);
+      if (inst) { services.chatCtrl = inst; return inst; }
+    }
+    for (const sel of ['ms-chat-session:not(.ais-fast-session)', 'ms-chat-session', 'ms-chunk-editor', 'ms-playground', 'ms-prompt-box', 'ms-add-media-button', 'ms-app']) {
+      const ctx = document.querySelector(sel)?.__ngContext__;
+      if (!Array.isArray(ctx)) continue;
+      for (let i = 0; i < Math.min(ctx.length, 48); i++) {
+        const item = ctx[i];
+        if (!item || typeof item !== 'object') continue;
+        if (isValidChatCtrl(item)) { services.chatCtrl = item; return item; }
+        for (const k of Object.keys(item)) {
+          let v; try { v = item[k]; } catch (_) { continue; }
+          if (isValidChatCtrl(v)) { services.chatCtrl = v; return v; }
+        }
+      }
+    }
+    return null;
   }
 
   function readInlineB64(o) {
@@ -6286,23 +6389,29 @@
   }
 
   function findConversationsSig(st) {
-    if (!st || typeof st !== 'object') return null;
-    if (st === services.chatState && services.fcSig) return services.fcSig;
-    for (const k of Object.keys(st)) {
-      const fn = st[k];
-      if (!isAngularSignal(fn)) continue;
-      try {
-        const val = fn();
-        if (Array.isArray(val) && val.length > 0 && val[0] && typeof val[0] === 'object' && typeof val[0].baseModel === 'function') {
-          return fn;
-        }
-      } catch (_) {}
-    }
-    for (const k of ['oc', 'fc']) {
-      if (isAngularSignal(st[k])) {
-        try { if (Array.isArray(st[k]())) return st[k]; } catch (_) {}
+    if (!st || typeof st !== 'object' || st === window) return null;
+    try {
+      if (st.window === st) return null;
+      if (st === services.chatState && services.fcSig) return services.fcSig;
+      for (const k of Object.keys(st)) {
+        let fn;
+        try { fn = st[k]; } catch (_) { continue; }
+        if (!isAngularSignal(fn)) continue;
+        try {
+          const val = fn();
+          if (Array.isArray(val) && val.length > 0 && val[0] && typeof val[0] === 'object' && typeof val[0].baseModel === 'function') {
+            return fn;
+          }
+        } catch (_) {}
       }
-    }
+      for (const k of ['oc', 'fc']) {
+        let fn;
+        try { fn = st[k]; } catch (_) { continue; }
+        if (isAngularSignal(fn)) {
+          try { if (Array.isArray(fn())) return fn; } catch (_) {}
+        }
+      }
+    } catch (_) {}
     return null;
   }
 
@@ -6611,7 +6720,13 @@
 
   function inspectChatState(st, visited = new WeakSet(), depth = 0) {
     if (!st || typeof st !== 'object' || depth > 3) return false;
-    if (st === window || st instanceof Node || st instanceof Map || st instanceof Set || Array.isArray(st)) return false;
+    if (st === window) return false;
+    try {
+      if (st instanceof Node || st instanceof Map || st instanceof Set || Array.isArray(st) || st.window === st) return false;
+      Object.keys(st);
+    } catch (_) {
+      return false;
+    }
     if (visited.has(st)) return false;
     visited.add(st);
 
@@ -6623,10 +6738,7 @@
     for (const k of Object.keys(st)) {
       let v;
       try { v = st[k]; } catch (_) { continue; }
-      if (!services.chatCtrl && v && typeof v === 'object' && (
-        typeof v.yoc === 'function' || typeof v.csb === 'function' || typeof v.Pda === 'function'
-        || ((typeof v.uk === 'function' || typeof v.hk === 'function') && (v.rpc || v.A || v.F || v.waa || v.chatState))
-      )) {
+      if (!isValidChatCtrl(services.chatCtrl) && isValidChatCtrl(v)) {
         services.chatCtrl = v;
       }
       if (!services.appInjector && v && typeof v === 'object' && typeof v.get === 'function') {
@@ -6746,11 +6858,11 @@
         }
       } else if (val === 'status' || val === 'not_started' || val === 'data' || val === 'end' || val === 'error' || val === 'cancel') {
         statusSig = fn;
-      } else if (k === 'Fl' || k === 'Bl' || k === 'so') {
+      } else if (k === services.convKeys?.stream || k === 'Hl' || k === 'Fl' || k === 'Bl' || k === 'so') {
         streamSig = fn;
-      } else if (k === 'Zx' || k === 'Kx') {
+      } else if (k === services.convKeys?.kx || k === 'ky' || k === 'Zx' || k === 'Kx') {
         kxSig = fn;
-      } else if (k === 'EM') {
+      } else if (k === services.convKeys?.em || k === 'pQ' || k === 'EM') {
         emSig = fn;
       } else if ((val === undefined || val === null) && k !== 'id' && k !== 'kx' && k !== 'rea' && k !== 'qCa') {
         streamCands.push(fn);
@@ -6830,7 +6942,7 @@
           services.appInjector = v;
         }
         inspectChatState(v);
-        if (!services.chatCtrl && v.constructor && (typeof v.yoc === 'function' || typeof v.csb === 'function' || typeof v.Pda === 'function' || typeof v.uk === 'function' || typeof v.hk === 'function')) {
+        if (!isValidChatCtrl(services.chatCtrl) && isValidChatCtrl(v)) {
           services.chatCtrl = v;
         }
         // Check Oa / Pa boolean running signal on chatState wrapper
@@ -7068,15 +7180,28 @@
   }
 
   function findCtrlStateHolder(ctrl) {
-    if (!ctrl || typeof ctrl !== 'object') return null;
-    for (const pref of ['F', 'A', 'pb', 'jb']) {
-      const v = ctrl[pref];
-      if (v && typeof v === 'object' && typeof v.entities === 'function' && findConversationsSig(v)) return v;
-    }
-    for (const k of Object.keys(ctrl)) {
-      const v = ctrl[k];
-      if (v && typeof v === 'object' && typeof v.entities === 'function' && findConversationsSig(v)) return v;
-    }
+    if (!ctrl || typeof ctrl !== 'object' || ctrl === window) return null;
+    try {
+      if (ctrl instanceof Node || ctrl.window === ctrl) return null;
+      for (const pref of ['F', 'A', 'pb', 'jb']) {
+        let v;
+        try { v = ctrl[pref]; } catch (_) { continue; }
+        if (v && typeof v === 'object' && v !== window) {
+          try {
+            if (v.window !== v && typeof v.entities === 'function' && findConversationsSig(v)) return v;
+          } catch (_) {}
+        }
+      }
+      for (const k of Object.keys(ctrl)) {
+        let v;
+        try { v = ctrl[k]; } catch (_) { continue; }
+        if (v && typeof v === 'object' && v !== window) {
+          try {
+            if (v.window !== v && typeof v.entities === 'function' && findConversationsSig(v)) return v;
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
     return null;
   }
 
@@ -7455,28 +7580,28 @@
         wrapFactory(fn, (inst) => inspectChatState(inst));
       }
 
-      if (!fn.__aisFastCtrlScan && fn.prototype && (
-        s.includes('PDF file size cannot exceed 50MB.')
-        || s.includes('Branch failed during proto generation:')
-        || (s.includes('new WeakMap') && s.includes('new WeakSet') && (typeof fn.prototype?.uk === 'function' || typeof fn.prototype?.hk === 'function'))
-      )) {
+      if (!fn.__aisFastCtrlScan && fn.prototype && s.includes('Branch failed during proto generation:')) {
         fn.__aisFastCtrlScan = true;
         services.chatCtrlCls = fn;
         try { wrapChatCtrlPdfHook(fn.prototype); } catch (_) {}
-        if (!auxPatchesDone.hideThoughts && !window.__aisHideThoughtsPatched) {
-          for (const mk of Object.getOwnPropertyNames(fn.prototype)) {
-            if (mk === 'constructor') continue;
-            const d = Object.getOwnPropertyDescriptor(fn.prototype, mk);
-            if (typeof d?.value !== 'function') continue;
-            const ms = String(d.value);
-            if (ms.includes('role:"model"') && ms.includes('Date.now()')) {
-              const mCall = ms.match(/yield\s+_\.(\w+)\(/);
-              if (mCall && wrapContextSender(ns, mCall[1])) break;
+        for (const mk of Object.getOwnPropertyNames(fn.prototype)) {
+          if (mk === 'constructor') continue;
+          const d = Object.getOwnPropertyDescriptor(fn.prototype, mk);
+          if (typeof d?.value !== 'function') continue;
+          const ms = String(d.value);
+          if (ms.includes('role:"model"') && ms.includes('Date.now()')) {
+            services.convKeys.sendMethod = mk;
+            const mCall = ms.match(/yield\s+_\.(\w+)\(/);
+            const apbFn = mCall ? ns[mCall[1]] : null;
+            extractKeysFromSendAndApb(ms, apbFn ? String(apbFn) : '');
+            if (!auxPatchesDone.hideThoughts && !window.__aisHideThoughtsPatched && mCall) {
+              wrapContextSender(ns, mCall[1]);
             }
+            break;
           }
         }
         wrapFactory(fn, (inst) => {
-          services.chatCtrl = inst;
+          if (isValidChatCtrl(inst)) services.chatCtrl = inst;
           if (!services.modelMetaSvc && inst.Za && typeof inst.Za.L_ === 'function') services.modelMetaSvc = inst.Za;
           captureDriveSvcFromObj(inst);
           captureRouterFromObj(inst);
@@ -7564,8 +7689,18 @@
         }
       }
 
-      if (!auxPatchesDone.hideThoughts && !window.__aisHideThoughtsPatched && s.length < 700 && s.includes('.findIndex(') && s.includes('.slice(0,') && (s.includes('.model()') || s.includes('.Id(') || s.includes('.Ad(') || s.includes('.Fl(') || s.includes('.Bl('))) {
+      if (!auxPatchesDone.hideThoughts && !window.__aisHideThoughtsPatched && s.length < 700 && s.includes('.findIndex(') && s.includes('.slice(0,') && (s.includes('.model()') || s.includes('.Id(') || s.includes('.Ad(') || s.includes('.Hl(') || s.includes('.Fl(') || s.includes('.Bl('))) {
+        extractKeysFromSendAndApb('', s);
         wrapContextSender(ns, k);
+      }
+      if (!services.zpbKeysScanned && s.length < 2500 && s.includes('incomplete:void 0') && s.includes('systemInstructions()')) {
+        services.zpbKeysScanned = true;
+        const mZ = s.match(/\{(\w+):!1,(\w+):void 0,incomplete:void 0\}/);
+        if (mZ) {
+          services.entityKeys.edited = mZ[1];
+          services.entityKeys.feedback = mZ[2];
+          antiDelQoKey = mZ[2];
+        }
       }
 
       if (!services.prbWrapped && s.length < 500 && s.includes('.flatMap(') && s.includes('.parts') && (s.includes('"user"') || s.includes("'user'"))) {
@@ -7642,13 +7777,13 @@
         });
       }
 
-      if (!fn.__aisFastCtrlInjScan && !services.chatCtrl && s.includes('_.JF') && s.length < 2500) {
+      if (!fn.__aisFastCtrlInjScan && !isValidChatCtrl(services.chatCtrl) && s.includes('PDF file size cannot exceed 50MB.') && fn.prototype && !s.includes('Branch failed during proto generation:')) {
         fn.__aisFastCtrlInjScan = true;
         wrapFactory(fn, (inst) => {
-          if (services.chatCtrl || !inst || typeof inst !== 'object') return;
+          if (isValidChatCtrl(services.chatCtrl) || !inst || typeof inst !== 'object') return;
           for (const pk of Object.keys(inst)) {
             const v = inst[pk];
-            if (v && typeof v === 'object' && (typeof v.uk === 'function' || typeof v.hk === 'function')) {
+            if (isValidChatCtrl(v)) {
               services.chatCtrl = v;
               try { wrapChatCtrlPdfHook(Object.getPrototypeOf(v)); } catch (_) {}
               break;
@@ -7661,7 +7796,8 @@
         services.deleteChunkFn = fn;
       }
 
-      if (!services.rerunSliceFn && s.length < 700 && s.includes('.findIndex(') && s.includes('.slice(0,') && (s.includes('.model()') || s.includes('.Id(') || s.includes('.Fl(') || s.includes('.Bl(') || s.includes('.Dd(') || s.includes('.Ad('))) {
+      if (!services.rerunSliceFn && s.length < 700 && s.includes('.findIndex(') && s.includes('.slice(0,') && (s.includes('.model()') || s.includes('.Id(') || s.includes('.Hl(') || s.includes('.Fl(') || s.includes('.Bl(') || s.includes('.Dd(') || s.includes('.Ad('))) {
+        extractKeysFromSendAndApb('', s);
         if (!ns[k]?.__aisHideThoughts) wrapContextSender(ns, k);
         services.rerunSliceFn = ns[k];
         services.rerunSliceKey = k;
@@ -7922,8 +8058,9 @@
         auxPatchesDone.fileDrop = true;
       }
 
-      // Intercept drag&drop / clipboard multi-file + >50MB PDF handler (chatCtrl.xfc)
-      if (!auxPatchesDone.pdfXfc && fn.prototype && s.includes('PDF file size cannot exceed 50MB.') && s.includes('52428800')) {
+      // Intercept drag&drop / clipboard multi-file + >50MB PDF handler on both chatCtrl & media picker
+      if (!fn.__aisPdfProtoChecked && fn.prototype && s.includes('PDF file size cannot exceed 50MB.') && s.includes('52428800')) {
+        fn.__aisPdfProtoChecked = true;
         wrapChatCtrlPdfHook(fn.prototype);
       }
 
@@ -8064,10 +8201,10 @@
           if (st) inspectChatState(st);
         } catch (_) {}
       }
-      if (!services.chatCtrl && services.chatCtrlCls) {
+      if (!isValidChatCtrl(services.chatCtrl) && services.chatCtrlCls) {
         try {
           const ctrl = inj.get(services.chatCtrlCls, null);
-          if (ctrl && typeof ctrl === 'object') {
+          if (isValidChatCtrl(ctrl)) {
             services.chatCtrl = ctrl;
             try { wrapChatCtrlPdfHook(Object.getPrototypeOf(ctrl)); } catch (_) {}
             if (!services.modelMetaSvc && ctrl.Za && typeof ctrl.Za.L_ === 'function') services.modelMetaSvc = ctrl.Za;
@@ -11658,7 +11795,7 @@
   ]);
 
   function extractPromptFeedback(ch) {
-    const vo = findChunkQo(ch)?.val || ch?.Eo || ch?.vo || ch?.qo;
+    const vo = findChunkQo(ch)?.val || ch?.[services.entityKeys.feedback] || ch?.Fo || ch?.Eo || ch?.vo || ch?.qo;
     if (!vo || typeof vo !== 'object') return null;
     const reason = Number(vo.finishReason ?? 0);
     const finishMessage = typeof vo.finishMessage === 'string' ? vo.finishMessage.trim() : '';
@@ -11692,8 +11829,8 @@
   const rescuedNotices = new Map();
   const dismissedFeedbackIds = new Set();
   let lastRestoredThoughtIds = null;
-  let antiDelQoKey = 'Eo';
-  let antiDelGenKey = 'Qj';
+  let antiDelQoKey = 'Fo';
+  let antiDelGenKey = 'Rj';
 
   function findChunkQo(chunk) {
     if (!chunk || typeof chunk !== 'object') return null;
@@ -11713,8 +11850,8 @@
   function detectChunkGenFlag(chunk) {
     if (!chunk || typeof chunk !== 'object') return antiDelGenKey;
     if (typeof chunk[antiDelGenKey] === 'boolean') return antiDelGenKey;
-    for (const k of ['Nj', 'Qj', 'Oj', 'Zn', 'isGenerating']) {
-      if (typeof chunk[k] === 'boolean') { antiDelGenKey = k; return k; }
+    for (const k of [services.entityKeys.genFlag, 'Rj', 'Qj', 'Oj', 'Nj', 'Zn', 'incomplete', 'isGenerating']) {
+      if (k && typeof chunk[k] === 'boolean') { antiDelGenKey = k; return k; }
     }
     return antiDelGenKey;
   }
@@ -13538,7 +13675,7 @@
   }
 
   function branchFromTurn(turnId) {
-    const ctrl = services.chatCtrl;
+    const ctrl = ensureValidChatCtrl();
     const info = getActiveConvInfo();
     if (!ctrl || !info || info.isRunning) return;
     captureRouterFromObj(ctrl);
@@ -15345,7 +15482,7 @@
     let tailErrChunk = (validStreamId && entities.get(validStreamId)?.errorMessage)
       ? entities.get(validStreamId)
       : null;
-    let tailHasActiveFlag = !!(validStreamId && (entities.get(validStreamId)?.Qj || entities.get(validStreamId)?.Oj || entities.get(validStreamId)?.incomplete) && !entities.get(validStreamId)?.errorMessage);
+    let tailHasActiveFlag = !!(validStreamId && isChunkGenerating(entities.get(validStreamId)) && !entities.get(validStreamId)?.errorMessage);
     if (!tailErrChunk) {
       const idsArr = meta.idsSig ? (meta.idsSig() || []) : [];
       for (let idx = idsArr.length - 1; idx >= 0; idx--) {
@@ -15354,7 +15491,7 @@
         if (ch.role === 'user') break;
         if (ch.role === 'model' && !ch.thought) {
           if (ch.errorMessage) { tailErrChunk = ch; break; }
-          if (ch.Qj || ch.Oj || ch.incomplete) { tailHasActiveFlag = true; break; }
+          if (isChunkGenerating(ch)) { tailHasActiveFlag = true; break; }
           if ((ch.text || '').trim()) break;
         }
       }
@@ -15740,7 +15877,7 @@
       }
       const statusOkForChunk = (convStatus !== 'error' && convStatus !== 'cancel') || (!!runningSigVal && i > lastUserIdx);
       const isStreaming = !errorMessage && !promptFeedback && !findChunkQo(ch) && statusOkForChunk
-        && (id === streamingId || (isRunning && (!!ch.Qj || !!ch.Oj || !!ch.incomplete || (role === 'model' && i > lastUserIdx && !hasLaterOutput))));
+        && (id === streamingId || (isRunning && (isChunkGenerating(ch) || (role === 'model' && i > lastUserIdx && !hasLaterOutput))));
       if (role === 'model' && i > lastUserIdx && ((ch.text || '').trim().length > 0 || errorMessage || promptFeedback)) {
         userPendingSendUntilTs = 0;
       }
@@ -16124,9 +16261,11 @@
       const ids = info.idsSig() || [];
       const idx = ids.indexOf(turnId);
       if (idx === ids.length - 1) {
-        const ctrl = services.chatCtrl;
-        const sendFn = ctrl && (typeof ctrl.uk === 'function' ? ctrl.uk : (typeof ctrl.hk === 'function' ? ctrl.hk : null));
-        if (ctrl && sendFn) sendFn.call(ctrl, { Cc: info.conv, zc: info.conv });
+        const ctrl = ensureValidChatCtrl();
+        const sm = services.convKeys?.sendMethod || 'zk';
+        const sp = services.convKeys?.sendParam || 'Jc';
+        const sendFn = ctrl && (typeof ctrl[sm] === 'function' ? ctrl[sm] : (typeof ctrl.zk === 'function' ? ctrl.zk : (typeof ctrl.uk === 'function' ? ctrl.uk : (typeof ctrl.hk === 'function' ? ctrl.hk : null))));
+        if (ctrl && sendFn) sendFn.call(ctrl, { [sp]: info.conv, Jc: info.conv, Cc: info.conv, zc: info.conv });
       } else if (idx >= 0 && idx < ids.length - 1) {
         const nextCh = info.entities.get(ids[idx + 1]);
         if (nextCh?.role === 'model') rerunFromTurn(ids[idx + 1], 'model');
@@ -16271,8 +16410,34 @@
     let targetModelId = turnId;
     const targetIdxRaw = ids.indexOf(turnId);
     const isTailRerun = targetIdxRaw === -1 || !ids.slice(targetIdxRaw + 1).some((nid) => entities.get(nid)?.role === 'user');
-    const runCtrl = services.chatCtrl;
-    const sendFn = runCtrl && (typeof runCtrl.uk === 'function' ? runCtrl.uk : (typeof runCtrl.hk === 'function' ? runCtrl.hk : null));
+    const runCtrl = ensureValidChatCtrl();
+    if (!runCtrl) {
+      userPendingSendUntilTs = 0;
+      document.body?.classList?.remove('ais-generating');
+      showToast('Chat controller not ready yet — try reloading page', 2600);
+      return;
+    }
+    const ck = services.convKeys;
+    const sendFn = (ck?.sendMethod && typeof runCtrl[ck.sendMethod] === 'function' && runCtrl[ck.sendMethod])
+      || (typeof runCtrl.zk === 'function' && runCtrl.zk)
+      || (typeof runCtrl.uk === 'function' && runCtrl.uk)
+      || (typeof runCtrl.hk === 'function' && runCtrl.hk)
+      || null;
+    const callSliceSafely = (sliceFn, convIdx, chunkId) => {
+      Promise.resolve().then(() => sliceFn(runCtrl, convIdx)).catch((err) => {
+        userPendingSendUntilTs = 0;
+        document.body?.classList?.remove('ais-generating');
+        if (streamSig && streamSig() === chunkId) { try { streamSig.set(undefined); } catch (_) {} }
+        const curEnt = services.entitiesSig?.();
+        const curCh = curEnt?.get?.(chunkId);
+        if (curCh) {
+          const m = new Map(curEnt);
+          m.set(chunkId, Object.assign({}, curCh, { [getChunkGenFlagKey()]: false, Rj: false, Qj: false, Oj: false, errorMessage: String(err?.message || err) }));
+          try { services.entitiesSig.set(m); } catch (_) {}
+        }
+        scheduleSync(true);
+      });
+    };
 
     if (role === 'user') {
       const uIdx = ids.indexOf(turnId);
@@ -16288,15 +16453,15 @@
       } else if (runCtrl && services.rerunSliceFn) {
         const newModelId = `ais-rr-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
         const nextMap = new Map(entities);
-        nextMap.set(newModelId, { id: newModelId, [getChunkTypeKey()]: 'text', Oj: true, Qj: true, role: 'model', text: '', thought: false, timestamp: Date.now(), tokenCount: 0, [getChunkStatusKey()]: 1, Ec: 1, Ac: 1 });
+        nextMap.set(newModelId, { id: newModelId, [getChunkTypeKey()]: 'text', [getChunkGenFlagKey()]: true, Rj: true, Oj: true, Qj: true, role: 'model', text: '', thought: false, timestamp: Date.now(), tokenCount: 0, [getChunkStatusKey()]: 1, Fc: 1, Ec: 1, Ac: 1 });
         const nextIds = [...ids.slice(0, uIdx + 1), newModelId, ...ids.slice(uIdx + 1)];
         if (statusSig && (statusSig() === 'error' || statusSig() === 'cancel')) {
           try { statusSig.set('not_started'); } catch (_) {}
         }
         try { services.chatErrorSig?.set?.(undefined); } catch (_) {}
-        try { (emSig || conv.EM)?.set?.(undefined); } catch (_) {}
+        try { (emSig || conv[ck?.em] || conv.pQ || conv.EM)?.set?.(undefined); } catch (_) {}
         if (streamSig) streamSig.set(newModelId);
-        try { (kxSig || conv.Zx || conv.Kx)?.set?.(newModelId); } catch (_) {}
+        try { (kxSig || conv[ck?.kx] || conv.ky || conv.Zx || conv.Kx)?.set?.(newModelId); } catch (_) {}
         services.entitiesSig.set(nextMap);
         idsSig.set(nextIds);
         const fcArr = services.fcSig?.() || [];
@@ -16304,7 +16469,7 @@
         pinnedToBottom = isTailRerun;
         scheduleSync(true);
         const sliceFn = (services.rerunSliceKey && window.default_MakerSuite?.[services.rerunSliceKey]) || services.rerunSliceFn;
-        sliceFn(runCtrl, convIdx);
+        callSliceSafely(sliceFn, convIdx, newModelId);
         return;
       } else if (runCtrl && sendFn) {
         if (statusSig && (statusSig() === 'error' || statusSig() === 'cancel')) {
@@ -16315,7 +16480,7 @@
         idsSig.set(ids.slice(0, uIdx + 1));
         pinnedToBottom = isTailRerun;
         scheduleSync(true);
-        sendFn.call(runCtrl, { Cc: conv, zc: conv });
+        sendFn.call(runCtrl, { [ck?.sendParam || 'Jc']: conv, Jc: conv, Cc: conv, zc: conv });
         return;
       }
     }
@@ -16327,7 +16492,7 @@
 
     if (runCtrl && services.rerunSliceFn) {
       const nextMap = new Map(entities);
-      nextMap.set(resetId, { id: resetId, [getChunkTypeKey()]: 'text', Oj: true, Qj: true, role: 'model', text: '', thought: false, timestamp: Date.now(), tokenCount: 0, [getChunkStatusKey()]: 1, Ec: 1, Ac: 1 });
+      nextMap.set(resetId, { id: resetId, [getChunkTypeKey()]: 'text', [getChunkGenFlagKey()]: true, Rj: true, Oj: true, Qj: true, role: 'model', text: '', thought: false, timestamp: Date.now(), tokenCount: 0, [getChunkStatusKey()]: 1, Fc: 1, Ec: 1, Ac: 1 });
       const removedIds = new Set();
       for (let k = idx + 1; k < ids.length; k++) {
         const ch = nextMap.get(ids[k]);
@@ -16343,10 +16508,11 @@
         try { statusSig.set('not_started'); } catch (_) {}
       }
       try { services.chatErrorSig?.set?.(undefined); } catch (_) {}
-      try { (emSig || conv.EM)?.set?.(undefined); } catch (_) {}
+      try { (emSig || conv[ck?.em] || conv.pQ || conv.EM)?.set?.(undefined); } catch (_) {}
       if (streamSig) streamSig.set(resetId);
-      try { (kxSig || conv.Zx || conv.Kx)?.set?.(resetId); } catch (_) {}
+      try { (kxSig || conv[ck?.kx] || conv.ky || conv.Zx || conv.Kx)?.set?.(resetId); } catch (_) {}
       services.entitiesSig.set(nextMap);
+      try { if (typeof services.chatState?.H === 'function' && typeof services.chatState.H() === 'number') services.chatState.H.set(Date.now()); } catch (_) {}
       try { if (typeof services.chatState?.F === 'function' && typeof services.chatState.F() === 'number') services.chatState.F.set(Date.now()); } catch (_) {}
       idsSig.set(ids.filter((x) => !removedIds.has(x)));
       const fcArr = services.fcSig?.() || [];
@@ -16354,7 +16520,7 @@
       pinnedToBottom = isTailRerun;
       scheduleSync(true);
       const sliceFn = (services.rerunSliceKey && window.default_MakerSuite?.[services.rerunSliceKey]) || services.rerunSliceFn;
-      sliceFn(runCtrl, convIdx);
+      callSliceSafely(sliceFn, convIdx, resetId);
       return;
     }
 
@@ -20697,7 +20863,7 @@
   }
 
   function wrapChatCtrlPdfHook(proto) {
-    if (!proto || auxPatchesDone.pdfXfc) return;
+    if (!proto) return;
     for (const mk of Object.getOwnPropertyNames(proto)) {
       if (mk === 'constructor') continue;
       const desc = Object.getOwnPropertyDescriptor(proto, mk);
@@ -32489,21 +32655,7 @@ STRICT RULES:
   function dryRunFilterPayload(convIdx = 0) {
     const senderKey = window.__aisHideThoughtsPatched;
     const senderFn = senderKey ? window.default_MakerSuite?.[senderKey] : null;
-    let ctrl = services.chatCtrl;
-    if (!ctrl) {
-      for (const el of [document.querySelector('ms-app'), document.querySelector('ms-chat-session')]) {
-        const ctx = el?.__ngContext__;
-        if (!Array.isArray(ctx)) continue;
-        for (let i = 0; i < Math.min(ctx.length, 32); i++) {
-          const item = ctx[i];
-          if (item && typeof item === 'object') {
-            if (item.chatCtrl && typeof item.chatCtrl === 'object') { ctrl = item.chatCtrl; services.chatCtrl = ctrl; break; }
-            if (item.rpc && (item.A || item.chatState)) { ctrl = item; services.chatCtrl = ctrl; break; }
-          }
-        }
-        if (ctrl) break;
-      }
-    }
+    const ctrl = ensureValidChatCtrl();
     const info = getActiveConvInfo();
     const ids = info?.idsSig?.() || [];
     if (!ctrl || typeof senderFn !== 'function' || !ids.length) {
@@ -32511,7 +32663,8 @@ STRICT RULES:
     }
     const lastId = ids[ids.length - 1];
     const conv = info.conv;
-    const blSig = info.streamSig || (typeof conv?.Fl === 'function' ? conv.Fl : (typeof conv?.Bl === 'function' ? conv.Bl : null));
+    const sk = services.convKeys?.stream || 'Hl';
+    const blSig = info.streamSig || (typeof conv?.[sk] === 'function' ? conv[sk] : (typeof conv?.Hl === 'function' ? conv.Hl : (typeof conv?.Fl === 'function' ? conv.Fl : (typeof conv?.Bl === 'function' ? conv.Bl : null))));
     const prevBl = blSig ? blSig() : undefined;
     return new Promise((resolve) => {
       const doneTimer = NATIVE_ST(() => {
